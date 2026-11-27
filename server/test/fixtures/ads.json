@@ -1,0 +1,82 @@
+[
+  {
+    "adId": "2wxZPhWO",
+    "message": "Help Jehona Summers to transport a magic beer mug to village in Evertown",
+    "reward": 7,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Walk in the park"
+  },
+  {
+    "adId": "tWGfrg5r",
+    "message": "Help Dóra Sherman to clean their chariot",
+    "reward": 4,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Sure thing"
+  },
+  {
+    "adId": "hACTAwtm",
+    "message": "Create an advertisement campaign for Franciszek Salvage to promote their wagon based business",
+    "reward": 13,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Risky"
+  },
+  {
+    "adId": "ltnTaQf9",
+    "message": "Help Iphigeneia Williams to fix their clothes",
+    "reward": 10,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Piece of cake"
+  },
+  {
+    "adId": "FM4nYEk0",
+    "message": "Steal house delivery to Rasim Haroldson and share some of the profits with the people.",
+    "reward": 53,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Piece of cake"
+  },
+  {
+    "adId": "v8oqYXgM",
+    "message": "Create an advertisement campaign for Lavrentiy Tittensor to promote their turnips based business",
+    "reward": 23,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Gamble"
+  },
+  {
+    "adId": "24Eg2e0j",
+    "message": "Create an advertisement campaign for Georgiana Hulduson to promote their house based business",
+    "reward": 45,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Quite likely"
+  },
+  {
+    "adId": "h1LYQDP0",
+    "message": "Help Étaín Buckley to transport a magic house to thrift shoppe in Easthole",
+    "reward": 22,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Piece of cake"
+  },
+  {
+    "adId": "tzuG2Ji5",
+    "message": "Help Lothar Herbert to transport a magic chicken to field in Burnstown",
+    "reward": 22,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Piece of cake"
+  },
+  {
+    "adId": "rUKs9cUs",
+    "message": "Help Cleopas Burnham to sell an unordinary chariot on the local market",
+    "reward": 26,
+    "expiresIn": 6,
+    "encrypted": null,
+    "probability": "Piece of cake"
+  }
+]

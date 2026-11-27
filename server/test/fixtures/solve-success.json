@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "lives": 3,
+  "gold": 53,
+  "score": 53,
+  "highScore": 0,
+  "turn": 2,
+  "message": "You successfully solved the mission!"
+}
