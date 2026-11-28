@@ -14,7 +14,9 @@
     "test": "npm test --workspaces",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "npm run typecheck --workspaces"
+    "typecheck": "npm run typecheck --workspaces",
+    "bot": "npm run bot -w server --",
+    "benchmark": "npm run benchmark -w server --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
