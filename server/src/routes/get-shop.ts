@@ -1,9 +1,10 @@
-import { defineRoute } from '../lib/define-route'
+import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { getShopSchema } from '../schemas/routes'
 
-export const getShop = defineRoute({
-  method: 'GET',
-  url: '/games/:gameId/shop',
-  schema: getShopSchema,
-  handler: (request) => request.server.gameService.getShop(request.params.gameId),
-})
+const getShop: FastifyPluginAsyncZod = async (app) => {
+  app.get('/games/:gameId/shop', { schema: getShopSchema }, (request) =>
+    app.gameService.getShop(request.params.gameId),
+  )
+}
+
+export default getShop

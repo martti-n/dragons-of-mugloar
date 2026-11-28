@@ -1,13 +1,12 @@
-import { defineRoute } from '../lib/define-route'
+import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { solveAdSchema } from '../schemas/routes'
 
-export const solveAd = defineRoute({
-  method: 'POST',
-  url: '/games/:gameId/ads/:adId/solve',
-  schema: solveAdSchema,
-  handler: (request) => {
+const solveAd: FastifyPluginAsyncZod = async (app) => {
+  app.post('/games/:gameId/ads/:adId/solve', { schema: solveAdSchema }, (request) => {
     const { gameId, adId } = request.params
 
-    return request.server.gameService.solveAd(gameId, adId)
-  },
-})
+    return app.gameService.solveAd(gameId, adId)
+  })
+}
+
+export default solveAd
