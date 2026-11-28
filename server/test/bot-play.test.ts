@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { playGame, type GameApi, type TurnEvent } from '../src/bot/play'
+import { playGame, type TurnEvent } from '../src/bot/play'
+import type { GameApi } from '../src/game-api/client'
 import { GameApiError } from '../src/game-api/errors'
 import shop from './fixtures/shop.json'
 

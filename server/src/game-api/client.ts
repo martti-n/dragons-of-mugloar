@@ -15,6 +15,12 @@ export interface GameApiOptions {
   fetch?: typeof fetch
 }
 
+/** The client's public methods, so tests can pass a fake. */
+export type GameApi = Pick<
+  GameApiClient,
+  'startGame' | 'getShop' | 'getAds' | 'solveAd' | 'buyItem'
+>
+
 type Method = 'GET' | 'POST'
 
 const id = encodeURIComponent

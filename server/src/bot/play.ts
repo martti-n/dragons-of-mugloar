@@ -1,13 +1,8 @@
 import type { EvaluatedAd } from '../evaluator'
-import type { GameApiClient } from '../game-api/client'
+import type { GameApi } from '../game-api/client'
 import { GameApiError } from '../game-api/errors'
 import type { BuyResult, ShopItem, SolveResult } from '../game-api/schemas'
 import { chooseAd, choosePurchase } from './strategy'
-
-export type GameApi = Pick<
-  GameApiClient,
-  'startGame' | 'getShop' | 'getAds' | 'solveAd' | 'buyItem'
->
 
 export type TurnEvent =
   | { type: 'solve'; ad: EvaluatedAd; result: SolveResult }
