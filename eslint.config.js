@@ -25,6 +25,11 @@ export default defineConfig(
     // TypeScript already reports undefined names; typescript-eslint turns this off for .ts but not .vue.
     rules: { 'no-undef': 'off' },
   },
+  // Fastify awaits the promise an async plugin returns, so an async plugin without `await` is the documented form.
+  {
+    files: ['server/src/plugins/**', 'server/src/routes/**'],
+    rules: { '@typescript-eslint/require-await': 'off' },
+  },
   // Plain JS config files are not part of any tsconfig, so they get no type information.
   { files: ['**/*.js'], extends: [tseslint.configs.disableTypeChecked] },
   prettier,
