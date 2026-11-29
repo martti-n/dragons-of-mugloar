@@ -193,6 +193,42 @@ describe('game store', () => {
     expect(loadSnapshot()).toBeNull()
   })
 
+  it('stays idle when retrying without a game', async () => {
+    const store = useGameStore()
+
+    await store.retry()
+
+    expect(store.status).toBe('idle')
+    expect(api.getAds).not.toHaveBeenCalled()
+  })
+
+  it('clears the whole board when the game no longer exists', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.solveAd).mockResolvedValue(solved)
+    vi.mocked(api.getAds).mockRejectedValue(new ApiError('GAME_NOT_FOUND', 'Game not found'))
+
+    await store.solve('a1')
+
+    expect(store.status).toBe('idle')
+    expect(store.ads).toEqual([])
+    expect(store.shop).toEqual([])
+    expect(store.lastResult).toBeNull()
+  })
+
+  it('logs an unexpected error and shows a generic message', async () => {
+    const bug = new TypeError('x is undefined')
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    vi.mocked(api.startGame).mockRejectedValue(bug)
+    const store = useGameStore()
+
+    await store.start()
+
+    expect(store.error).toBe('Something went wrong')
+    expect(consoleError).toHaveBeenCalledWith(bug)
+  })
+
   it('loads a missing shop on retry after the first load failed', async () => {
     vi.mocked(api.getShop).mockRejectedValueOnce(new ApiError('UPSTREAM_TIMEOUT', 'Timed out'))
     const store = useGameStore()

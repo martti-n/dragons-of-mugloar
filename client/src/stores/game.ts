@@ -21,7 +21,17 @@ export const useGameStore = defineStore('game', () => {
 
   const isBusy = computed(() => status.value === 'loading')
 
-  /** Runs one request sequence at a time and turns its outcome into a status. */
+  function reset() {
+    game.value = null
+    ads.value = []
+    shop.value = []
+    lastResult.value = null
+  }
+
+  /**
+   * Runs one request sequence at a time and turns its outcome into a status.
+   * While a game is being played, it also saves the snapshot for reloads.
+   */
   async function run(task: () => Promise<void>) {
     if (isBusy.value) return
 
@@ -30,7 +40,7 @@ export const useGameStore = defineStore('game', () => {
 
     try {
       await task()
-      status.value = 'playing'
+      status.value = game.value ? 'playing' : 'idle'
     } catch (err) {
       handleError(err)
     }
@@ -51,11 +61,18 @@ export const useGameStore = defineStore('game', () => {
     }
 
     if (code === 'GAME_NOT_FOUND') {
-      game.value = null
+      reset()
       clearSnapshot()
     }
 
-    error.value = err instanceof ApiError ? err.message : 'Something went wrong'
+    if (err instanceof ApiError) {
+      error.value = err.message
+    } else {
+      // Not a server error, so a bug in our code: keep it visible in the console.
+      console.error(err)
+      error.value = 'Something went wrong'
+    }
+
     status.value = game.value ? 'playing' : 'idle'
   }
 
@@ -65,20 +82,24 @@ export const useGameStore = defineStore('game', () => {
 
     const { gameId } = game.value
 
-    if (shop.value.length === 0) shop.value = await api.getShop(gameId)
+    if (shop.value.length === 0) {
+      shop.value = await api.getShop(gameId)
+    }
+
     ads.value = await api.getAds(gameId)
   }
 
   /** An action spends a turn even when its request fails, so the ads are refetched either way. */
-  async function act(action: (gameId: string) => Promise<void>) {
-    if (status.value !== 'playing' || !game.value) return
+  async function act(action: (current: Game) => Promise<void>) {
+    const current = game.value
 
-    const { gameId } = game.value
+    if (status.value !== 'playing' || !current) return
 
     lastResult.value = null
+
     await run(async () => {
       try {
-        await action(gameId)
+        await action(current)
       } finally {
         await refresh()
       }
@@ -88,10 +109,7 @@ export const useGameStore = defineStore('game', () => {
   async function start() {
     await run(async () => {
       clearSnapshot()
-      game.value = null
-      ads.value = []
-      shop.value = []
-      lastResult.value = null
+      reset()
       game.value = await api.startGame()
       await refresh()
     })
@@ -107,27 +125,33 @@ export const useGameStore = defineStore('game', () => {
     await run(refresh)
   }
 
-  const solve = (adId: string) =>
-    act(async (gameId) => {
+  async function solve(adId: string) {
+    await act(async (current) => {
+      const { gameId } = current
       const { success, message, lives, gold, score, turn } = await api.solveAd(gameId, adId)
 
-      game.value = { ...game.value!, lives, gold, score, turn }
+      game.value = { ...current, lives, gold, score, turn }
       lastResult.value = { success, message }
     })
+  }
 
-  const buy = (itemId: string) =>
-    act(async (gameId) => {
+  async function buy(itemId: string) {
+    await act(async (current) => {
+      const { gameId } = current
       const { shoppingSuccess, lives, gold, level, turn } = await api.buyItem(gameId, itemId)
       const name = shop.value.find((item) => item.id === itemId)?.name ?? itemId
 
-      game.value = { ...game.value!, lives, gold, level, turn }
+      game.value = { ...current, lives, gold, level, turn }
       lastResult.value = {
         success: shoppingSuccess,
         message: shoppingSuccess ? `Bought ${name}` : `Could not buy ${name}`,
       }
     })
+  }
 
-  const retry = () => run(refresh)
+  async function retry() {
+    await run(refresh)
+  }
 
   function dismissError() {
     error.value = null

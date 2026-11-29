@@ -44,14 +44,19 @@ async function request<T>(method: 'GET' | 'POST', path: string): Promise<T> {
   return body as T
 }
 
-const id = encodeURIComponent
-
 export const api = {
   startGame: () => request<Game>('POST', '/games'),
-  getAds: (gameId: string) => request<Ad[]>('GET', `/games/${id(gameId)}/ads`),
-  getShop: (gameId: string) => request<ShopItem[]>('GET', `/games/${id(gameId)}/shop`),
+  getAds: (gameId: string) => request<Ad[]>('GET', `/games/${encodeURIComponent(gameId)}/ads`),
+  getShop: (gameId: string) =>
+    request<ShopItem[]>('GET', `/games/${encodeURIComponent(gameId)}/shop`),
   solveAd: (gameId: string, adId: string) =>
-    request<SolveResult>('POST', `/games/${id(gameId)}/ads/${id(adId)}/solve`),
+    request<SolveResult>(
+      'POST',
+      `/games/${encodeURIComponent(gameId)}/ads/${encodeURIComponent(adId)}/solve`,
+    ),
   buyItem: (gameId: string, itemId: string) =>
-    request<BuyResult>('POST', `/games/${id(gameId)}/shop/${id(itemId)}/buy`),
+    request<BuyResult>(
+      'POST',
+      `/games/${encodeURIComponent(gameId)}/shop/${encodeURIComponent(itemId)}/buy`,
+    ),
 }
