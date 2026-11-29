@@ -1,5 +1,5 @@
 <script setup lang="ts">
-export type PillTone = 'neutral' | 'success' | 'warning' | 'danger' | 'accent'
+type PillTone = 'neutral' | 'success' | 'warning' | 'danger' | 'accent'
 
 const { tone = 'neutral' } = defineProps<{ tone?: PillTone }>()
 

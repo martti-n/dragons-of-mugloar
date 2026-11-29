@@ -16,18 +16,18 @@ const ad = (adId: string, fields: Partial<Ad>): Ad => ({
 })
 
 const ads = [
-  ad('a', { score: 5, reward: 50, successRate: 0.5, expiresIn: 3 }),
-  ad('b', { score: 20, reward: 10, successRate: 0.9, expiresIn: 7 }),
-  ad('c', { score: -40, reward: 90, successRate: 0.2, expiresIn: 1 }),
+  ad('a', { reward: 50, successRate: 0.5, expiresIn: 3 }),
+  ad('b', { reward: 10, successRate: 0.9, expiresIn: 7 }),
+  ad('c', { reward: 90, successRate: 0.2, expiresIn: 1 }),
 ]
 
 const ids = (list: Ad[]) => list.map((item) => item.adId)
 
 describe('useAdSorting', () => {
-  it('sorts by best expected value by default', () => {
+  it('sorts by success chance by default', () => {
     const { sortKey, sortedAds } = useAdSorting(ads)
 
-    expect(sortKey.value).toBe('score')
+    expect(sortKey.value).toBe('successRate')
     expect(ids(sortedAds.value)).toEqual(['b', 'a', 'c'])
   })
 
@@ -43,8 +43,19 @@ describe('useAdSorting', () => {
     expect(ids(sortedAds.value)).toEqual(expected)
   })
 
+  it.each(['reward', 'successRate', 'expiresIn'] as const)(
+    'keeps the recommended ad first when sorting by %s',
+    (key) => {
+      const { sortKey, sortedAds } = useAdSorting([...ads, ad('r', { recommended: true })])
+
+      sortKey.value = key
+
+      expect(ids(sortedAds.value)[0]).toBe('r')
+    },
+  )
+
   it('breaks ties by sooner expiry', () => {
-    const tied = [ad('late', { score: 10, expiresIn: 6 }), ad('soon', { score: 10, expiresIn: 2 })]
+    const tied = [ad('late', { expiresIn: 6 }), ad('soon', { expiresIn: 2 })]
     const { sortedAds } = useAdSorting(tied)
 
     expect(ids(sortedAds.value)).toEqual(['soon', 'late'])

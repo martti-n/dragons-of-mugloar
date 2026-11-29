@@ -33,6 +33,14 @@ const ad = (adId: string): Ad => ({
 const solved = { success: true, lives: 3, gold: 20, score: 20, turn: 1, message: 'Done' }
 const gameOver = new ApiError('GAME_OVER', 'Game over')
 
+/** A promise the test settles by hand, to look at the store while a request is in flight. */
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((settle) => (resolve = settle))
+
+  return { promise, resolve }
+}
+
 async function startedStore() {
   const store = useGameStore()
 
@@ -60,6 +68,7 @@ describe('game store', () => {
 
     expect(store.status).toBe('playing')
     expect(store.game).toEqual(game)
+    expect(store.activeGame).toEqual(game)
     expect(store.shop).toEqual(shop)
     expect(store.ads).toEqual([ad('a1')])
     expect(loadSnapshot()).toEqual({ game, shop })
@@ -79,6 +88,24 @@ describe('game store', () => {
     expect(api.getAds).toHaveBeenCalledTimes(1)
     expect(store.ads).toEqual([ad('a2')])
     expect(loadSnapshot()?.game.score).toBe(20)
+  })
+
+  it('exposes the action in flight until it settles', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.solveAd).mockResolvedValue(solved)
+
+    const solving = store.solve('a1')
+
+    expect(store.pending).toEqual({ action: 'solve', id: 'a1' })
+    expect(store.isPending('solve', 'a1')).toBe(true)
+    expect(store.isPending('solve', 'a2')).toBe(false)
+    expect(store.isPending('buy', 'a1')).toBe(false)
+
+    await solving
+
+    expect(store.pending).toBeNull()
+    expect(store.isPending('solve', 'a1')).toBe(false)
   })
 
   it('ignores a second action while one is in flight', async () => {
@@ -137,6 +164,7 @@ describe('game store', () => {
     expect(store.status).toBe('gameOver')
     expect(store.error).toBeNull()
     expect(store.game?.lives).toBe(0)
+    expect(store.activeGame).toBeNull()
     expect(loadSnapshot()).toBeNull()
   })
 
@@ -193,10 +221,10 @@ describe('game store', () => {
     expect(loadSnapshot()).toBeNull()
   })
 
-  it('stays idle when retrying without a game', async () => {
+  it('stays idle when reloading without a game', async () => {
     const store = useGameStore()
 
-    await store.retry()
+    await store.reload()
 
     expect(store.status).toBe('idle')
     expect(api.getAds).not.toHaveBeenCalled()
@@ -229,18 +257,72 @@ describe('game store', () => {
     expect(consoleError).toHaveBeenCalledWith(bug)
   })
 
-  it('loads a missing shop on retry after the first load failed', async () => {
-    vi.mocked(api.getShop).mockRejectedValueOnce(new ApiError('UPSTREAM_TIMEOUT', 'Timed out'))
-    const store = useGameStore()
+  it('keeps the current game on screen until the new one is ready', async () => {
+    const store = await startedStore()
+    const next = deferred<Game>()
+
+    vi.mocked(api.startGame).mockReturnValue(next.promise)
+    vi.mocked(api.getShop).mockResolvedValue(shop)
+
+    const starting = store.start()
+
+    expect(store.isBusy).toBe(true)
+    expect(store.status).toBe('playing')
+    expect(store.game).toEqual(game)
+
+    next.resolve({ ...game, gameId: 'g2' })
+    await starting
+
+    expect(store.isBusy).toBe(false)
+    expect(store.game?.gameId).toBe('g2')
+    expect(store.ads).toEqual([ad('a2')])
+    expect(loadSnapshot()?.game.gameId).toBe('g2')
+  })
+
+  it('keeps the game-over screen while a new game starts', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.solveAd).mockRejectedValue(gameOver)
+    await store.solve('a1')
+
+    const next = deferred<Game>()
+
+    vi.mocked(api.startGame).mockReturnValue(next.promise)
+    vi.mocked(api.getShop).mockResolvedValue(shop)
+
+    const starting = store.start()
+
+    expect(store.status).toBe('gameOver')
+
+    next.resolve({ ...game, gameId: 'g2' })
+    await starting
+
+    expect(store.status).toBe('playing')
+    expect(store.game?.gameId).toBe('g2')
+  })
+
+  it('keeps the current game when starting a new one fails', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.startGame).mockResolvedValue({ ...game, gameId: 'g2' })
+    vi.mocked(api.getShop).mockRejectedValue(new ApiError('UPSTREAM_TIMEOUT', 'Timed out'))
 
     await store.start()
 
     expect(store.status).toBe('playing')
+    expect(store.game).toEqual(game)
     expect(store.error).toBe('Timed out')
+    expect(loadSnapshot()?.game.gameId).toBe('g1')
+  })
 
-    await store.retry()
+  it('keeps a restored game playing when its ads fail to load', async () => {
+    saveSnapshot({ game, shop })
+    vi.mocked(api.getAds).mockRejectedValue(new ApiError('UPSTREAM_TIMEOUT', 'Timed out'))
+    const store = useGameStore()
 
-    expect(store.shop).toEqual(shop)
-    expect(store.error).toBeNull()
+    await store.restore()
+
+    expect(store.status).toBe('playing')
+    expect(store.error).toBe('Timed out')
   })
 })

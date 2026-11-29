@@ -24,8 +24,6 @@ function isErrorBody(body: unknown): body is { code: ErrorCode; message: string 
   )
 }
 
-// Responses are not validated here: the server already validates them against its route schemas.
-// POSTs send no body and no Content-Type, because Fastify rejects an empty JSON body.
 async function request<T>(method: 'GET' | 'POST', path: string): Promise<T> {
   let response: Response
   let body: unknown

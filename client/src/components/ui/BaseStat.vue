@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Renders a <dt>/<dd> pair, so it belongs inside a <dl>. The value inherits its text colour from the container.
 defineProps<{ label: string; value: string | number }>()
 </script>
 

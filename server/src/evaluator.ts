@@ -55,7 +55,7 @@ export function evaluateAds(ads: Ad[]): EvaluatedAd[] {
     }
   })
 
-  const best = [...evaluated].sort((a, b) => b.score - a.score || a.expiresIn - b.expiresIn)[0]
+  const best = evaluated.toSorted((a, b) => b.score - a.score || a.expiresIn - b.expiresIn)[0]
 
   return evaluated.map((ad) => (ad === best ? { ...ad, recommended: true } : ad))
 }
