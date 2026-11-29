@@ -5,7 +5,7 @@ const buyItem: FastifyPluginAsyncZod = async (app) => {
   app.post('/games/:gameId/shop/:itemId/buy', { schema: buyItemSchema }, (request) => {
     const { gameId, itemId } = request.params
 
-    return app.gameService.buyItem(gameId, itemId)
+    return app.gameApi.buyItem(gameId, itemId)
   })
 }
 

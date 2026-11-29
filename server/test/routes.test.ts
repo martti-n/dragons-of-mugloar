@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EvaluatedAd } from '../src/evaluator'
+import { GameApiError } from '../src/game-api/errors'
 import type { BuyResult, Game, SolveResult } from '../src/game-api/schemas'
 import ads from './fixtures/ads.json'
 import shop from './fixtures/shop.json'
@@ -8,13 +9,12 @@ import { buildTestApp } from './helpers'
 const invalidRequest = { code: 'INVALID_REQUEST', message: 'Invalid request' }
 
 describe('routes', () => {
-  it('starts a game and returns it with evaluated ads', async () => {
+  it('starts a game and returns it', async () => {
     const { app, gameApi } = buildTestApp()
     const response = await app.inject({ method: 'POST', url: '/api/games' })
-    const body = response.json<{ game: Game; ads: EvaluatedAd[] }>()
 
     expect(response.statusCode).toBe(201)
-    expect(body.game).toEqual({
+    expect(response.json<Game>()).toEqual({
       gameId: 'xBlurabz',
       lives: 3,
       gold: 0,
@@ -23,20 +23,33 @@ describe('routes', () => {
       turn: 0,
     })
 
-    expect(gameApi.getAds).toHaveBeenCalledWith('xBlurabz')
-    expect(body.ads).toHaveLength(ads.length)
-    expect(body.ads.filter((ad) => ad.recommended)).toHaveLength(1)
+    expect(gameApi.getAds).not.toHaveBeenCalled()
   })
 
   it('returns evaluated ads without upstream-only fields', async () => {
     const { app, gameApi } = buildTestApp()
     const response = await app.inject({ method: 'GET', url: '/api/games/g1/ads' })
-    const [ad] = response.json<EvaluatedAd[]>()
+    const body = response.json<EvaluatedAd[]>()
 
     expect(response.statusCode).toBe(200)
     expect(gameApi.getAds).toHaveBeenCalledWith('g1')
-    expect(ad).toHaveProperty('successRate')
-    expect(ad).not.toHaveProperty('encrypted')
+    expect(body).toHaveLength(ads.length)
+    expect(body.filter((ad) => ad.recommended)).toHaveLength(1)
+    expect(body[0]).toHaveProperty('successRate')
+    expect(body[0]).not.toHaveProperty('encrypted')
+  })
+
+  it('answers ads for a finished game with 410', async () => {
+    const { app, gameApi } = buildTestApp()
+
+    gameApi.getAds.mockRejectedValueOnce(
+      new GameApiError('GAME_OVER', 'GET /g1/messages returned 410'),
+    )
+
+    const response = await app.inject({ method: 'GET', url: '/api/games/g1/ads' })
+
+    expect(response.statusCode).toBe(410)
+    expect(response.json()).toEqual({ code: 'GAME_OVER', message: 'Game over' })
   })
 
   it('returns the shop', async () => {
@@ -47,14 +60,13 @@ describe('routes', () => {
     expect(response.json()).toEqual(shop)
   })
 
-  it('solves an ad and returns the result with refreshed ads', async () => {
+  it('solves an ad and returns only the result', async () => {
     const { app, gameApi } = buildTestApp()
     const response = await app.inject({ method: 'POST', url: '/api/games/g1/ads/ad1/solve' })
-    const body = response.json<{ result: SolveResult; ads: EvaluatedAd[] }>()
 
     expect(response.statusCode).toBe(200)
     expect(gameApi.solveAd).toHaveBeenCalledWith('g1', 'ad1')
-    expect(body.result).toEqual({
+    expect(response.json<SolveResult>()).toEqual({
       success: true,
       lives: 3,
       gold: 53,
@@ -63,18 +75,24 @@ describe('routes', () => {
       message: 'You successfully solved the mission!',
     })
 
-    expect(body.ads).toHaveLength(ads.length)
+    expect(gameApi.getAds).not.toHaveBeenCalled()
   })
 
-  it('buys an item and returns the result with refreshed ads', async () => {
+  it('buys an item and returns only the result', async () => {
     const { app, gameApi } = buildTestApp()
     const response = await app.inject({ method: 'POST', url: '/api/games/g1/shop/hpot/buy' })
-    const body = response.json<{ result: BuyResult; ads: EvaluatedAd[] }>()
 
     expect(response.statusCode).toBe(200)
     expect(gameApi.buyItem).toHaveBeenCalledWith('g1', 'hpot')
-    expect(body.result).toEqual({ shoppingSuccess: true, gold: 1, lives: 3, level: 1, turn: 5 })
-    expect(body.ads).toHaveLength(ads.length)
+    expect(response.json<BuyResult>()).toEqual({
+      shoppingSuccess: true,
+      gold: 1,
+      lives: 3,
+      level: 1,
+      turn: 5,
+    })
+
+    expect(gameApi.getAds).not.toHaveBeenCalled()
   })
 
   it.each([

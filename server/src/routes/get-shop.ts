@@ -3,7 +3,7 @@ import { getShopSchema } from '../schemas/routes'
 
 const getShop: FastifyPluginAsyncZod = async (app) => {
   app.get('/games/:gameId/shop', { schema: getShopSchema }, (request) =>
-    app.gameService.getShop(request.params.gameId),
+    app.gameApi.getShop(request.params.gameId),
   )
 }
 

@@ -6,7 +6,7 @@ import {
 } from 'fastify-type-provider-zod'
 import { errorHandler, notFoundHandler } from './error-handler'
 import type { GameApi } from './game-api/client'
-import gameService from './plugins/game-service'
+import gameApiPlugin from './plugins/game-api'
 import routes from './routes'
 
 export interface AppOptions extends FastifyServerOptions {
@@ -24,7 +24,7 @@ export function buildApp({ gameApi, ...options }: AppOptions) {
     .setSerializerCompiler(serializerCompiler)
     .setErrorHandler(errorHandler)
     .setNotFoundHandler(notFoundHandler)
-    .register(gameService, { gameApi })
+    .register(gameApiPlugin, { gameApi })
     .register(routes, { prefix: '/api' })
 
   return app

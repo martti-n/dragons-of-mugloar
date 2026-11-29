@@ -3,9 +3,9 @@ import { startGameSchema } from '../schemas/routes'
 
 const startGame: FastifyPluginAsyncZod = async (app) => {
   app.post('/games', { schema: startGameSchema }, async (_request, reply) => {
-    const body = await app.gameService.startGame()
+    const game = await app.gameApi.startGame()
 
-    return reply.code(201).send(body)
+    return reply.code(201).send(game)
   })
 }
 

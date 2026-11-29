@@ -5,7 +5,7 @@ const solveAd: FastifyPluginAsyncZod = async (app) => {
   app.post('/games/:gameId/ads/:adId/solve', { schema: solveAdSchema }, (request) => {
     const { gameId, adId } = request.params
 
-    return app.gameService.solveAd(gameId, adId)
+    return app.gameApi.solveAd(gameId, adId)
   })
 }
 

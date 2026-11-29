@@ -17,15 +17,13 @@ const evaluatedAdSchema = rawAdSchema.omit({ encrypted: true }).extend({
   recommended: z.boolean(),
 })
 
-const adsSchema = z.array(evaluatedAdSchema)
-
 export const startGameSchema = {
-  response: { 201: z.object({ game: gameSchema, ads: adsSchema }), ...errorResponses },
+  response: { 201: gameSchema, ...errorResponses },
 }
 
 export const getAdsSchema = {
   params: gameParamsSchema,
-  response: { 200: adsSchema, ...errorResponses },
+  response: { 200: z.array(evaluatedAdSchema), ...errorResponses },
 }
 
 export const getShopSchema = {
@@ -35,10 +33,10 @@ export const getShopSchema = {
 
 export const solveAdSchema = {
   params: adParamsSchema,
-  response: { 200: z.object({ result: solveResultSchema, ads: adsSchema }), ...errorResponses },
+  response: { 200: solveResultSchema, ...errorResponses },
 }
 
 export const buyItemSchema = {
   params: itemParamsSchema,
-  response: { 200: z.object({ result: buyResultSchema, ads: adsSchema }), ...errorResponses },
+  response: { 200: buyResultSchema, ...errorResponses },
 }
