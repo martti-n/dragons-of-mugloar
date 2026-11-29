@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-accent: var(--color-blue-600);
+  --color-accent-hover: var(--color-blue-700);
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+}
