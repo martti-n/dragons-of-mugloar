@@ -1,0 +1,210 @@
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, ApiError } from '../api/client'
+import type { Ad, Game, ShopItem } from '../api/types'
+import { loadSnapshot, saveSnapshot } from './snapshot'
+import { useGameStore } from './game'
+
+vi.mock('../api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../api/client')>()),
+  api: {
+    startGame: vi.fn(),
+    getAds: vi.fn(),
+    getShop: vi.fn(),
+    solveAd: vi.fn(),
+    buyItem: vi.fn(),
+  },
+}))
+
+const game: Game = { gameId: 'g1', lives: 3, gold: 0, level: 0, score: 0, turn: 0 }
+const shop: ShopItem[] = [{ id: 'hpot', name: 'Healing potion', cost: 50 }]
+
+const ad = (adId: string): Ad => ({
+  adId,
+  message: `Ad ${adId}`,
+  reward: 20,
+  expiresIn: 5,
+  probability: 'Piece of cake',
+  successRate: 0.97,
+  score: 10,
+  recommended: false,
+})
+
+const solved = { success: true, lives: 3, gold: 20, score: 20, turn: 1, message: 'Done' }
+const gameOver = new ApiError('GAME_OVER', 'Game over')
+
+async function startedStore() {
+  const store = useGameStore()
+
+  await store.start()
+  vi.clearAllMocks()
+  vi.mocked(api.getAds).mockResolvedValue([ad('a2')])
+
+  return store
+}
+
+describe('game store', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    sessionStorage.clear()
+    vi.resetAllMocks()
+    vi.mocked(api.startGame).mockResolvedValue(game)
+    vi.mocked(api.getShop).mockResolvedValue(shop)
+    vi.mocked(api.getAds).mockResolvedValue([ad('a1')])
+  })
+
+  it('starts a game and loads the shop and ads', async () => {
+    const store = useGameStore()
+
+    await store.start()
+
+    expect(store.status).toBe('playing')
+    expect(store.game).toEqual(game)
+    expect(store.shop).toEqual(shop)
+    expect(store.ads).toEqual([ad('a1')])
+    expect(loadSnapshot()).toEqual({ game, shop })
+  })
+
+  it('merges a solve result into the game and refetches ads', async () => {
+    vi.mocked(api.startGame).mockResolvedValue({ ...game, level: 2 })
+    const store = await startedStore()
+
+    vi.mocked(api.solveAd).mockResolvedValue(solved)
+
+    await store.solve('a1')
+
+    expect(api.solveAd).toHaveBeenCalledWith('g1', 'a1')
+    expect(store.game).toEqual({ gameId: 'g1', lives: 3, gold: 20, level: 2, score: 20, turn: 1 })
+    expect(store.lastResult).toEqual({ success: true, message: 'Done' })
+    expect(api.getAds).toHaveBeenCalledTimes(1)
+    expect(store.ads).toEqual([ad('a2')])
+    expect(loadSnapshot()?.game.score).toBe(20)
+  })
+
+  it('ignores a second action while one is in flight', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.solveAd).mockResolvedValue(solved)
+
+    const first = store.solve('a1')
+
+    await store.solve('a1')
+    await store.buy('hpot')
+    await first
+
+    expect(api.solveAd).toHaveBeenCalledTimes(1)
+    expect(api.buyItem).not.toHaveBeenCalled()
+  })
+
+  it('keeps the applied result when refetching ads fails', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.solveAd).mockResolvedValue(solved)
+    vi.mocked(api.getAds).mockRejectedValue(
+      new ApiError('UPSTREAM_ERROR', 'The game server failed'),
+    )
+
+    await store.solve('a1')
+
+    expect(store.game?.score).toBe(20)
+    expect(store.error).toBe('The game server failed')
+    expect(store.status).toBe('playing')
+  })
+
+  it('keeps the stats and refetches ads when the action fails', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.solveAd).mockRejectedValue(
+      new ApiError('ACTION_UNAVAILABLE', 'That ad or item is no longer available'),
+    )
+
+    await store.solve('a1')
+
+    expect(store.game).toEqual(game)
+    expect(store.ads).toEqual([ad('a2')])
+    expect(store.error).toBe('That ad or item is no longer available')
+    expect(store.status).toBe('playing')
+  })
+
+  it('ends the game when the follow-up ad fetch returns game over', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.solveAd).mockResolvedValue({ ...solved, success: false, lives: 0 })
+    vi.mocked(api.getAds).mockRejectedValue(gameOver)
+
+    await store.solve('a1')
+
+    expect(store.status).toBe('gameOver')
+    expect(store.error).toBeNull()
+    expect(store.game?.lives).toBe(0)
+    expect(loadSnapshot()).toBeNull()
+  })
+
+  it('records a failed purchase with the level from the response', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.buyItem).mockResolvedValue({
+      shoppingSuccess: false,
+      gold: 0,
+      lives: 3,
+      level: 0,
+      turn: 1,
+    })
+
+    await store.buy('hpot')
+
+    expect(api.buyItem).toHaveBeenCalledWith('g1', 'hpot')
+    expect(store.lastResult).toEqual({ success: false, message: 'Could not buy Healing potion' })
+    expect(store.game).toEqual({ ...game, turn: 1 })
+  })
+
+  it('restores a saved game and refetches its ads', async () => {
+    saveSnapshot({ game: { ...game, score: 300 }, shop })
+    const store = useGameStore()
+
+    await store.restore()
+
+    expect(store.status).toBe('playing')
+    expect(store.game?.score).toBe(300)
+    expect(api.getShop).not.toHaveBeenCalled()
+    expect(store.ads).toEqual([ad('a1')])
+  })
+
+  it('stays idle when there is no valid snapshot', async () => {
+    sessionStorage.setItem('mugloar-game', '{"game":{"gameId":1}}')
+    const store = useGameStore()
+
+    await store.restore()
+
+    expect(store.status).toBe('idle')
+    expect(api.getAds).not.toHaveBeenCalled()
+  })
+
+  it('returns to the start screen when the restored game no longer exists', async () => {
+    saveSnapshot({ game, shop })
+    vi.mocked(api.getAds).mockRejectedValue(new ApiError('GAME_NOT_FOUND', 'Game not found'))
+    const store = useGameStore()
+
+    await store.restore()
+
+    expect(store.status).toBe('idle')
+    expect(store.game).toBeNull()
+    expect(store.error).toBe('Game not found')
+    expect(loadSnapshot()).toBeNull()
+  })
+
+  it('loads a missing shop on retry after the first load failed', async () => {
+    vi.mocked(api.getShop).mockRejectedValueOnce(new ApiError('UPSTREAM_TIMEOUT', 'Timed out'))
+    const store = useGameStore()
+
+    await store.start()
+
+    expect(store.status).toBe('playing')
+    expect(store.error).toBe('Timed out')
+
+    await store.retry()
+
+    expect(store.shop).toEqual(shop)
+    expect(store.error).toBeNull()
+  })
+})
