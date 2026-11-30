@@ -100,14 +100,14 @@ export const useGameStore = defineStore('game', () => {
   }
 
   /** An action spends a turn even when its request fails, so the ads are refetched either way. */
-  async function act(next: PendingAction, action: (current: Game) => Promise<void>) {
+  async function act(pendingAction: PendingAction, action: (current: Game) => Promise<void>) {
     const current = game.value
 
     // Checked here as well as in `run`, so a second click cannot replace `pending` of the first.
     if (isBusy.value || status.value !== 'playing' || !current) return
 
     lastResult.value = null
-    pending.value = next
+    pending.value = pendingAction
 
     await run(async () => {
       try {
@@ -124,15 +124,15 @@ export const useGameStore = defineStore('game', () => {
    */
   async function start() {
     await run(async () => {
-      const next = await api.startGame()
-      const [nextShop, nextAds] = await Promise.all([
-        api.getShop(next.gameId),
-        api.getAds(next.gameId),
+      const newGame = await api.startGame()
+      const [newShop, newAds] = await Promise.all([
+        api.getShop(newGame.gameId),
+        api.getAds(newGame.gameId),
       ])
 
-      game.value = next
-      shop.value = nextShop
-      ads.value = nextAds
+      game.value = newGame
+      shop.value = newShop
+      ads.value = newAds
       lastResult.value = null
       status.value = 'playing'
     })

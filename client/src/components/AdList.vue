@@ -13,7 +13,7 @@ const { sortKey, sortedAds } = useAdSorting(() => store.ads)
 <template>
   <section :aria-labelledby="headingId" class="flex flex-col gap-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 :id="headingId" class="text-lg font-semibold">Ads</h2>
+      <h2 :id="headingId" class="text-lg font-semibold">Missions</h2>
       <label class="flex items-center gap-2 text-sm text-muted-foreground">
         Sort by
         <select
@@ -25,7 +25,9 @@ const { sortKey, sortedAds } = useAdSorting(() => store.ads)
       </label>
     </div>
 
-    <p v-if="store.ads.length === 0" class="text-sm text-muted-foreground">No ads right now.</p>
+    <p v-if="store.ads.length === 0" class="text-sm text-muted-foreground">
+      No missions right now.
+    </p>
 
     <ul v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <li v-for="ad in sortedAds" :key="ad.adId">

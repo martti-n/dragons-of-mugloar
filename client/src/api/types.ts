@@ -1,5 +1,3 @@
-// Response types of our own BFF routes. Kept in sync with the server's route schemas by hand.
-
 export interface Game {
   gameId: string
   lives: number

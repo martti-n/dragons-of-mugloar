@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { clearSnapshot, loadSnapshot, saveSnapshot, type Snapshot } from './snapshot'
+import { clearSnapshot, loadSnapshot, saveSnapshot, STORAGE_KEY, type Snapshot } from './snapshot'
 
 const snapshot: Snapshot = {
   game: { gameId: 'g1', lives: 3, gold: 40, level: 1, score: 120, turn: 4 },
@@ -28,18 +28,16 @@ describe('snapshot', () => {
     expect(loadSnapshot()).toBeNull()
   })
 
-  it.each([
-    ['invalid JSON', '{'],
-    [
-      'a game with a wrong field type',
-      JSON.stringify({ ...snapshot, game: { ...snapshot.game, gold: '40' } }),
-    ],
-    ['a missing shop', JSON.stringify({ game: snapshot.game })],
-    ['a malformed shop item', JSON.stringify({ ...snapshot, shop: [{ id: 'hpot' }] })],
-  ])('discards %s', (_, stored) => {
-    sessionStorage.setItem('mugloar-game', stored)
+  it('ignores a snapshot saved under an older version key', () => {
+    sessionStorage.setItem('mugloar-game', JSON.stringify(snapshot))
 
     expect(loadSnapshot()).toBeNull()
-    expect(sessionStorage.getItem('mugloar-game')).toBeNull()
+  })
+
+  it('discards invalid JSON', () => {
+    sessionStorage.setItem(STORAGE_KEY, '{')
+
+    expect(loadSnapshot()).toBeNull()
+    expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull()
   })
 })

@@ -3,8 +3,6 @@ import type { Ad } from '../api/types'
 
 type SortKey = 'reward' | 'successRate' | 'expiresIn'
 
-// Both maps are keyed by SortKey, so a new key needs a label and a comparison to type-check.
-
 export const sortLabels: Readonly<Record<SortKey, string>> = {
   reward: 'Reward',
   successRate: 'Success chance',

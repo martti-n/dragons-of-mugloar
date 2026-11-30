@@ -8,7 +8,6 @@ const store = useGameStore()
 
 const visible = ref(false)
 
-// Each new result shows the toast and starts its own timer; the cleanup cancels the previous one.
 watch(
   () => store.lastResult,
   (next) => {
@@ -27,7 +26,7 @@ watch(
   <div
     v-if="store.activeGame"
     role="status"
-    class="pointer-events-none fixed inset-x-4 top-4 z-30 flex justify-center"
+    class="pointer-events-none fixed inset-x-4 top-4 z-toast flex justify-center"
   >
     <Transition
       enter-active-class="transition duration-200 motion-reduce:transition-none"

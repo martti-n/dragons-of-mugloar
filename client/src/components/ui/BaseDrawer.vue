@@ -15,7 +15,7 @@ const open = defineModel<boolean>('open', { required: true })
       v-show="open"
       :id
       :aria-label="label"
-      class="fixed inset-y-0 right-0 z-10 w-80 max-w-full overflow-y-auto border-l border-border bg-surface text-surface-foreground shadow-floating"
+      class="fixed inset-y-0 right-0 z-drawer w-80 max-w-full overflow-y-auto border-l border-border bg-surface text-surface-foreground shadow-floating"
     >
       <slot />
     </aside>

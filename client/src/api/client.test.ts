@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from './client'
 
-// A response body can be read only once, so each call gets a fresh Response.
 function mockFetch(respond: () => Response) {
   const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(respond()))
 

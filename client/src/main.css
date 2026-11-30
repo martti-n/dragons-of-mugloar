@@ -25,7 +25,6 @@
   --color-accent: var(--color-violet-700);
   --color-accent-foreground: var(--color-white);
 
-  /* Status colours are used as text on their own light tint; these shades keep that readable (WCAG AA). */
   --color-success: var(--color-emerald-700);
   --color-warning: var(--color-amber-800);
   --color-danger: var(--color-red-700);
@@ -42,13 +41,23 @@
   --font-sans: ui-sans-serif, system-ui, sans-serif;
 }
 
+@utility z-drawer {
+  z-index: 10;
+}
+
+@utility z-bar {
+  z-index: 20;
+}
+
+@utility z-toast {
+  z-index: 30;
+}
+
 @layer base {
-  /* Native controls and scrollbars follow the theme. */
   :root {
     color-scheme: light;
   }
 
-  /* One focus style for every interactive element, shown for keyboard focus only. */
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
