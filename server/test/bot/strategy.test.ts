@@ -18,6 +18,10 @@ describe('chooseAd', () => {
       chooseAd([ad('Impossible', 80), ad('Sure thing', 150), ad('Piece of cake', 40)])?.adId,
     ).toBe('Piece of cake-40')
   })
+
+  it('still picks an ad when none is recommended', () => {
+    expect(chooseAd([ad('Impossible', 60), ad('Impossible', 80)])).toBeDefined()
+  })
 })
 
 describe('choosePurchase', () => {

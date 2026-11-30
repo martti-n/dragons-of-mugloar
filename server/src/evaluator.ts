@@ -63,5 +63,7 @@ export function evaluateAds(ads: Ad[]): EvaluatedAd[] {
     (a, b) => b.expectedValue - a.expectedValue || a.expiresIn - b.expiresIn,
   )[0]
 
-  return evaluated.map((ad) => (ad === best ? { ...ad, recommended: true } : ad))
+  return evaluated.map((ad) =>
+    ad === best && ad.successRate > 0 ? { ...ad, recommended: true } : ad,
+  )
 }

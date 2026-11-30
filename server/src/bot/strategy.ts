@@ -11,7 +11,9 @@ export interface BotState {
 }
 
 export function chooseAd(ads: Ad[]) {
-  return evaluateAds(ads).find((ad) => ad.recommended)
+  const evaluated = evaluateAds(ads)
+
+  return evaluated.find((ad) => ad.recommended) ?? evaluated[0]
 }
 
 /** Items can be bought again, and the cheapest give the most levels per gold. */

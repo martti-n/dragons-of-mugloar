@@ -110,4 +110,8 @@ describe('evaluateAds', () => {
   it('still recommends the best ad when every expected value is negative', () => {
     expect(recommended([ad('Impossible', 60), ad('Risky', 20)])?.probability).toBe('Risky')
   })
+
+  it('recommends nothing when every ad is certain to fail', () => {
+    expect(recommended([ad('Impossible', 60), ad('Sure thing', 150)])).toBeUndefined()
+  })
 })
