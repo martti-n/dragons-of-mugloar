@@ -33,7 +33,6 @@ const ad = (adId: string): Ad => ({
 const solved = { success: true, lives: 3, gold: 20, score: 20, turn: 1, message: 'Done' }
 const gameOver = new ApiError('GAME_OVER', 'Game over')
 
-/** A promise the test settles by hand, to look at the store while a request is in flight. */
 function deferred<T>() {
   let resolve!: (value: T) => void
   const promise = new Promise<T>((settle) => (resolve = settle))

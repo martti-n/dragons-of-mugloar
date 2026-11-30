@@ -11,7 +11,6 @@ const rot13 = (text: string) =>
 
 const decoders: Record<number, (text: string) => string> = { 1: base64, 2: rot13 }
 
-/** Returns the ad in plain text, or null when the encryption is unknown and the ad cannot be solved. */
 export function decodeAd({ encrypted, ...ad }: RawAd): Ad | null {
   if (encrypted === null) {
     return ad

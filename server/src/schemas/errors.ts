@@ -20,7 +20,6 @@ export const errorSchema = z.object({
 
 export type ErrorBody = z.infer<typeof errorSchema>
 
-/** Every route can fail, so every route declares the error body for both ranges. */
 export const errorResponses = {
   '4xx': errorSchema,
   '5xx': errorSchema,

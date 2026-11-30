@@ -1,10 +1,9 @@
 @import 'tailwindcss';
 
-/*
- * Design tokens. Tailwind's palette is the primitive layer; the tokens below give each colour a role.
- * Components use only these roles (bg-primary, text-muted-foreground), so a retheme is a change in this block.
- * Each background role has a matching -foreground colour for text on it. Roles that share a value reference each
- * other, so one change (for example the brand colour) reaches every role that follows it.
+/**
+ * Design tokens: each role points at a Tailwind palette colour. Components use only these roles
+ * (bg-primary, text-muted-foreground), so a retheme is a change in this block. Each background
+ * role has a matching -foreground colour for text on it.
  */
 @theme {
   --color-background: var(--color-slate-50);

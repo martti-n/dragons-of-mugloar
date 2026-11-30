@@ -4,7 +4,6 @@ import { api, ApiError } from '../api/client'
 import type { Ad, Game, ShopItem } from '../api/types'
 import { clearSnapshot, loadSnapshot, saveSnapshot } from './snapshot'
 
-/** The phase of the game. Whether a request is running is tracked separately, in `isBusy`. */
 type Status = 'idle' | 'playing' | 'gameOver'
 
 export interface ActionResult {
@@ -12,7 +11,6 @@ export interface ActionResult {
   message: string
 }
 
-/** The action in flight, so the UI can mark the button that started it. */
 interface PendingAction {
   action: 'solve' | 'buy'
   id: string
@@ -28,10 +26,8 @@ export const useGameStore = defineStore('game', () => {
   const pending = ref<PendingAction | null>(null)
   const isBusy = ref(false)
 
-  /** The game in play, or null on the start and game-over screens. */
   const activeGame = computed(() => (status.value === 'playing' ? game.value : null))
 
-  /** Whether this ad or item started the running action, so only its own button shows it. */
   const isPending = (action: PendingAction['action'], id: string) =>
     pending.value?.action === action && pending.value.id === id
 
@@ -43,11 +39,6 @@ export const useGameStore = defineStore('game', () => {
     lastResult.value = null
   }
 
-  /**
-   * Runs one request sequence at a time and turns a failure into an error or a new status.
-   * Clears the pending action when done. While a game is being played, it also saves the
-   * snapshot for reloads.
-   */
   async function run(task: () => Promise<void>) {
     if (isBusy.value) return
 
@@ -70,7 +61,6 @@ export const useGameStore = defineStore('game', () => {
 
   function handleError(err: unknown) {
     if (!(err instanceof ApiError)) {
-      // Not a server error, so a bug in our code: keep it visible in the console.
       console.error(err)
       error.value = 'Something went wrong'
 
@@ -92,7 +82,6 @@ export const useGameStore = defineStore('game', () => {
     error.value = err.message
   }
 
-  /** Every action changes the ad list. The shop is loaded once, when the game starts. */
   async function loadAds() {
     if (!game.value) return
 
@@ -103,7 +92,7 @@ export const useGameStore = defineStore('game', () => {
   async function act(pendingAction: PendingAction, action: (current: Game) => Promise<void>) {
     const current = game.value
 
-    // Checked here as well as in `run`, so a second click cannot replace `pending` of the first.
+    /** Also checked in `run`, but here so a second click cannot replace the first `pending`. */
     if (isBusy.value || status.value !== 'playing' || !current) return
 
     lastResult.value = null
@@ -118,10 +107,6 @@ export const useGameStore = defineStore('game', () => {
     })
   }
 
-  /**
-   * Loads the whole new game before replacing the current one, so the screen changes once. If a
-   * request fails, the current game stays. `run` saves the new game's snapshot over the old one.
-   */
   async function start() {
     await run(async () => {
       const newGame = await api.startGame()
@@ -175,7 +160,6 @@ export const useGameStore = defineStore('game', () => {
     })
   }
 
-  /** Reloads the board after an error, without repeating the action: it may already have run. */
   async function reload() {
     await run(loadAds)
   }

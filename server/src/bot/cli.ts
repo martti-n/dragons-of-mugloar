@@ -5,11 +5,9 @@ import { GameApiClient } from '../game-api/client'
 import { playGame, type TurnEvent } from './play'
 import { summarizeScores, TARGET_SCORE } from './report'
 
-// Each game takes about a minute and over 100 requests to a public API.
 const MAX_GAMES = 100
 const USAGE = `usage: npm run bot -- [--games <1-${MAX_GAMES}>] [--no-items]`
 
-// Items are on by default; `--no-items` plays potions only, for comparison.
 function parseOptions() {
   try {
     const { values } = parseArgs({
@@ -76,7 +74,6 @@ for (let game = 1; game <= games; game++) {
       `game ${game}/${games}: score ${result.score}, ${result.turns} turns, level ${result.level}`,
     )
   } catch (error) {
-    // A crashed game counts as a failed one, so errors cannot inflate the pass rate.
     scores.push(0)
     console.error(`game ${game}/${games} stopped: ${String(error)}`)
   }

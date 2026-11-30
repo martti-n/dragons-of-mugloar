@@ -20,7 +20,6 @@ function fakeApi(start: { lives: number; gold: number }) {
   } satisfies GameApi
 }
 
-/** A failed solve that costs the last life, unless the test overrides the fields. */
 function solveResult(result: Partial<SolveResult>): SolveResult {
   return { success: false, lives: 0, gold: 0, score: 0, turn: 1, message: '', ...result }
 }

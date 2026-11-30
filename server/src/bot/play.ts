@@ -4,7 +4,7 @@ import { GameApiError } from '../game-api/errors'
 import type { BuyResult, ShopItem, SolveResult } from '../schemas/game-api'
 import { chooseAd, choosePurchase } from './strategy'
 
-/** The longest measured game took about 250 turns; one still running at this point means the API misbehaves. */
+/** The longest measured game took about 250 turns; a game still running here means a bug. */
 export const MAX_TURNS = 1000
 
 export type TurnEvent =

@@ -25,7 +25,6 @@ export function errorFromStatus(endpoint: string, status: number) {
   return new GameApiError(code, `${endpoint} returned ${status}`)
 }
 
-/** Keeps the original error as `cause`, so logs show the real reason (for example ECONNREFUSED). */
 export function errorFromFailure(endpoint: string, error: unknown) {
   if (error instanceof DOMException && error.name === 'TimeoutError') {
     return new GameApiError('TIMEOUT', `${endpoint} timed out`, { cause: error })

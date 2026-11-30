@@ -15,15 +15,12 @@ export interface GameApiOptions {
   fetch?: typeof fetch
 }
 
-/** The client's public methods, so tests can pass a fake. */
 export type GameApi = Pick<
   GameApiClient,
   'startGame' | 'getShop' | 'getAds' | 'solveAd' | 'buyItem'
 >
 
 type Method = 'GET' | 'POST'
-
-const id = encodeURIComponent
 
 export class GameApiClient {
   private readonly baseUrl: string
@@ -41,21 +38,33 @@ export class GameApiClient {
   }
 
   async getAds(gameId: string) {
-    const ads = await this.request('GET', `/${id(gameId)}/messages`, z.array(rawAdSchema))
+    const ads = await this.request(
+      'GET',
+      `/${encodeURIComponent(gameId)}/messages`,
+      z.array(rawAdSchema),
+    )
 
     return ads.map(decodeAd).filter((ad) => ad !== null)
   }
 
   solveAd(gameId: string, adId: string) {
-    return this.request('POST', `/${id(gameId)}/solve/${id(adId)}`, solveResultSchema)
+    return this.request(
+      'POST',
+      `/${encodeURIComponent(gameId)}/solve/${encodeURIComponent(adId)}`,
+      solveResultSchema,
+    )
   }
 
   getShop(gameId: string) {
-    return this.request('GET', `/${id(gameId)}/shop`, z.array(shopItemSchema))
+    return this.request('GET', `/${encodeURIComponent(gameId)}/shop`, z.array(shopItemSchema))
   }
 
   buyItem(gameId: string, itemId: string) {
-    return this.request('POST', `/${id(gameId)}/shop/buy/${id(itemId)}`, buyResultSchema)
+    return this.request(
+      'POST',
+      `/${encodeURIComponent(gameId)}/shop/buy/${encodeURIComponent(itemId)}`,
+      buyResultSchema,
+    )
   }
 
   private async request<T>(method: Method, path: string, schema: z.ZodType<T>): Promise<T> {
@@ -84,7 +93,6 @@ export class GameApiClient {
     return response
   }
 
-  // The timeout also covers reading the body, so this can fail with a timeout as well as a bad body.
   private async readBody<T>(response: Response, endpoint: string, schema: z.ZodType<T>) {
     try {
       return schema.parse(await response.json())

@@ -17,13 +17,13 @@ const SUCCESS_RATES: Record<string, number> = {
   Impossible: 0,
 }
 
-/** Safe labels never succeeded at or above this reward: a high reward on an easy-sounding ad is a trap. */
+/** Safe labels never succeeded at or above this reward: a high reward on an easy ad is a trap. */
 const TRAP_LABELS = new Set(['Sure thing', 'Piece of cake', 'Walk in the park'])
 const TRAP_REWARD_THRESHOLD = 135
 
 /**
- * What a lost life costs, in score. Well above a potion's 50 gold: the game has no turn limit, so a slower
- * game costs little, while losing the last life ends it.
+ * What a lost life costs, in score. Well above a potion's 50 gold: the game has no turn limit,
+ * so a slower game costs little, while losing the last life ends it.
  */
 export const LIFE_PENALTY = 300
 
@@ -38,14 +38,9 @@ export function successRate({ probability, reward }: Ad) {
     return 0
   }
 
-  // An unknown label is treated like Risky.
   return SUCCESS_RATES[probability] ?? RISKY_RATE
 }
 
-/**
- * Gives every ad an expected value and marks the best one as recommended (ties go to the sooner expiry).
- * Keeps the order.
- */
 export function evaluateAds(ads: Ad[]): EvaluatedAd[] {
   const evaluated = ads.map((ad) => {
     const p = successRate(ad)

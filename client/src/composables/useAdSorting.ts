@@ -17,10 +17,6 @@ const compare: Record<SortKey, (a: Ad, b: Ad) => number> = {
 
 const recommendedFirst = (a: Ad, b: Ad) => Number(b.recommended) - Number(a.recommended)
 
-/**
- * Keeps the recommended ad first, then sorts by the chosen key; ties go to the ad that expires
- * sooner. Returns a new list, so the source list is not changed.
- */
 export function useAdSorting(ads: MaybeRefOrGetter<Ad[]>) {
   const sortKey = ref<SortKey>('successRate')
 

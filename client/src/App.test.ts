@@ -33,7 +33,6 @@ function stubScreen(large: boolean) {
 
 enableAutoUnmount(afterEach)
 
-// jsdom has no modal dialogs: open and close by the attribute, as a browser would.
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true
@@ -45,7 +44,6 @@ beforeAll(() => {
   }
 })
 
-// Attached to the document, because visibility checks need real layout state.
 async function mountApp() {
   const wrapper = mount(App, { attachTo: document.body })
 

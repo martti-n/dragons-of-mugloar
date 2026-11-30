@@ -21,7 +21,7 @@ export interface AppOptions extends FastifyServerOptions {
 export function buildApp({ gameApi, ...options }: AppOptions) {
   const app = Fastify({
     ...options,
-    // A malformed URL fails before routing, so it never reaches setErrorHandler without `frameworkErrors`.
+    /** A malformed URL fails before routing, so only `frameworkErrors` sees it. */
     frameworkErrors: errorHandler,
   })
     .withTypeProvider<ZodTypeProvider>()

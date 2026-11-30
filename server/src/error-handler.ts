@@ -7,7 +7,7 @@ interface MappedError {
   code: ErrorCode
 }
 
-/** Our own fixed text per code: error messages from upstream or from the code never reach the client. */
+/** Fixed text per code: messages from upstream or from our own errors never reach the client. */
 const messages: Record<ErrorCode, string> = {
   INVALID_REQUEST: 'Invalid request',
   NOT_FOUND: 'Not found',
@@ -19,7 +19,7 @@ const messages: Record<ErrorCode, string> = {
   INTERNAL_ERROR: 'Something went wrong',
 }
 
-// Upstream 400 means our request was valid but the game changed (the ad expired or was taken), hence 409.
+/** Upstream 400 means our request was valid but the ad expired or was taken, hence 409. */
 const upstreamErrors: Record<GameApiErrorCode, MappedError> = {
   GAME_OVER: { status: 410, code: 'GAME_OVER' },
   BAD_REQUEST: { status: 409, code: 'ACTION_UNAVAILABLE' },
