@@ -28,6 +28,7 @@ const ad = (adId: string): Ad => ({
   successRate: 0.97,
   expectedValue: 10,
   recommended: false,
+  trap: false,
 })
 
 const solved = { success: true, lives: 3, gold: 20, score: 20, turn: 1, message: 'Done' }

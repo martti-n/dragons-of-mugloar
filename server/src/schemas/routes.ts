@@ -19,6 +19,7 @@ const evaluatedAdSchema = rawAdSchema.omit({ encrypted: true }).extend({
   successRate: z.number(),
   expectedValue: z.number(),
   recommended: z.boolean(),
+  trap: z.boolean(),
 })
 
 export const startGameSchema = {

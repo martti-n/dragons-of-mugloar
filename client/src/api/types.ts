@@ -16,6 +16,7 @@ export interface Ad {
   successRate: number
   expectedValue: number
   recommended: boolean
+  trap: boolean
 }
 
 export interface ShopItem {

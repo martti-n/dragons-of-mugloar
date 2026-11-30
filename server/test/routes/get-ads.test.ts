@@ -14,6 +14,7 @@ describe('GET /api/games/:gameId/ads', () => {
     expect(body).toHaveLength(ads.length)
     expect(body.filter((ad) => ad.recommended)).toHaveLength(1)
     expect(body[0]).toHaveProperty('successRate')
+    expect(body[0]).toHaveProperty('trap')
     expect(body[0]).not.toHaveProperty('encrypted')
   })
 

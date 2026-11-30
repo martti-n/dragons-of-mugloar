@@ -26,6 +26,7 @@ const ad: Ad = {
   successRate: 0.97,
   expectedValue: 31.7,
   recommended: true,
+  trap: false,
 }
 
 function stubScreen(large: boolean) {

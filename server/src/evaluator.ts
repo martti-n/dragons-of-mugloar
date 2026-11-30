@@ -31,14 +31,19 @@ export interface EvaluatedAd extends Ad {
   successRate: number
   expectedValue: number
   recommended: boolean
+  trap: boolean
 }
 
-export function successRate({ probability, reward }: Ad) {
-  if (TRAP_LABELS.has(probability) && reward >= TRAP_REWARD_THRESHOLD) {
+export function isTrap({ probability, reward }: Ad) {
+  return TRAP_LABELS.has(probability) && reward >= TRAP_REWARD_THRESHOLD
+}
+
+export function successRate(ad: Ad) {
+  if (isTrap(ad)) {
     return 0
   }
 
-  return SUCCESS_RATES[probability] ?? RISKY_RATE
+  return SUCCESS_RATES[ad.probability] ?? RISKY_RATE
 }
 
 export function evaluateAds(ads: Ad[]): EvaluatedAd[] {
@@ -50,6 +55,7 @@ export function evaluateAds(ads: Ad[]): EvaluatedAd[] {
       successRate: p,
       expectedValue: ad.reward * p - LIFE_PENALTY * (1 - p),
       recommended: false,
+      trap: isTrap(ad),
     }
   })
 

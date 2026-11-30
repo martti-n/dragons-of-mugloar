@@ -12,6 +12,7 @@ const ad = (adId: string, fields: Partial<Ad>): Ad => ({
   successRate: 0.9,
   expectedValue: 0,
   recommended: false,
+  trap: false,
   ...fields,
 })
 

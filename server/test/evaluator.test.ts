@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateAds, LIFE_PENALTY, successRate } from '../src/evaluator'
+import { evaluateAds, isTrap, LIFE_PENALTY, successRate } from '../src/evaluator'
 import type { Ad } from '../src/schemas/game-api'
 
 function ad(probability: string, reward: number, expiresIn = 5): Ad {
@@ -44,6 +44,18 @@ describe('successRate', () => {
   })
 })
 
+describe('isTrap', () => {
+  it('flags a safe label at reward 135 or more', () => {
+    expect(isTrap(ad('Sure thing', 134))).toBe(false)
+    expect(isTrap(ad('Sure thing', 135))).toBe(true)
+  })
+
+  it('never flags other labels', () => {
+    expect(isTrap(ad('Quite likely', 150))).toBe(false)
+    expect(isTrap(ad('Impossible', 150))).toBe(false)
+  })
+})
+
 describe('evaluateAds', () => {
   it('returns an empty list for no ads', () => {
     expect(evaluateAds([])).toEqual([])
@@ -70,6 +82,13 @@ describe('evaluateAds', () => {
     expect(evaluated.filter((a) => a.recommended).map((a) => a.adId)).toEqual([
       ad('Sure thing', 50).adId,
     ])
+  })
+
+  it('marks trapped ads', () => {
+    const [trapped, safe] = evaluateAds([ad('Sure thing', 150), ad('Sure thing', 50)])
+
+    expect(trapped?.trap).toBe(true)
+    expect(safe?.trap).toBe(false)
   })
 
   it('never prefers a trapped safe ad over a modest safe one', () => {
