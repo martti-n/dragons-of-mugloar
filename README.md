@@ -57,13 +57,15 @@ Each turn the bot, in order:
 It stops when the game is over. A game that ends with an unexpected error counts as 0 in the benchmark, so
 errors cannot inflate the pass rate.
 
-**Benchmark results** (20 games):
+**Benchmark results** (three runs, items on):
 
-<!-- TODO: fill from the new benchmark run -->
+| Run      | Reached 1000 | Min  | Median | Max  |
+| -------- | ------------ | ---- | ------ | ---- |
+| 20 games | 20/20        | 1911 | 3850   | 4591 |
+| 30 games | 30/30        | 1117 | 3532   | 5724 |
+| 20 games | 20/20        | 1336 | 3364   | 5650 |
 
-| Mode       | Reached 1000 | Min | Median | Max |
-| ---------- | ------------ | --- | ------ | --- |
-| With items | TODO         |     |        |     |
+All 70 games passed 1000, the lowest with 1117 points.
 
 ## How the bot chooses
 
@@ -104,7 +106,8 @@ client/src/
   composables/  ad sorting
   components/   game screens; ui/ holds generic building blocks (button, card, dialog, ...)
 server/src/
-  game-api/     client for the game API: requests, Zod schemas, decoding encrypted ads
+  game-api/     client for the game API: requests, errors, decoding encrypted ads
+  schemas/      Zod schemas: game API responses, our routes and the error body
   routes/       one Fastify route per file
   evaluator.ts  scores ads (pure function)
   bot/          game loop, purchase strategy and the CLI
