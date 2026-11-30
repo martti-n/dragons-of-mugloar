@@ -21,7 +21,11 @@ const store = useGameStore()
       <dl class="grid grid-cols-5 gap-x-3 text-center sm:gap-x-6">
         <BaseStat label="Score" :value="store.activeGame.score" />
         <BaseStat label="Gold" :value="store.activeGame.gold" />
-        <BaseStat label="Lives" :value="store.activeGame.lives" />
+        <BaseStat
+          label="Lives"
+          :value="store.activeGame.lives"
+          :danger="store.activeGame.lives === 1"
+        />
         <BaseStat label="Level" :value="store.activeGame.level" />
         <BaseStat label="Turn" :value="store.activeGame.turn" />
       </dl>

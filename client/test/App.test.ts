@@ -94,6 +94,18 @@ describe('App', () => {
     expect(wrapper.get('[aria-label="Game stats"]').text()).toContain('Lives')
   })
 
+  it.each([
+    [1, true],
+    [2, false],
+  ])('highlights the lives stat only on the last life (%i lives)', async (lives, highlighted) => {
+    vi.mocked(api.startGame).mockResolvedValue({ ...game, lives })
+    const wrapper = await mountApp()
+
+    await clickButton(wrapper, 'Start game')
+
+    expect(wrapper.find('[aria-label="Game stats"] dd.text-danger').exists()).toBe(highlighted)
+  })
+
   it('shows the final score when the game ends', async () => {
     vi.mocked(api.solveAd).mockResolvedValue({
       success: false,
