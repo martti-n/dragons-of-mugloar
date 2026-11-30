@@ -7,6 +7,8 @@ import shop from './fixtures/shop.json'
 import solveResult from './fixtures/solve-success.json'
 import game from './fixtures/start.json'
 
+export const invalidRequest = { code: 'INVALID_REQUEST', message: 'Invalid request' }
+
 /** Raw ads on purpose, so route tests prove the serializer strips `encrypted`. */
 export function fakeGameApi() {
   return {

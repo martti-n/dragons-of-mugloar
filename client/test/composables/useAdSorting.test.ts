@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import type { Ad } from '../api/types'
-import { useAdSorting } from './useAdSorting'
+import type { Ad } from '../../src/api/types'
+import { useAdSorting } from '../../src/composables/useAdSorting'
 
 const ad = (adId: string, fields: Partial<Ad>): Ad => ({
   adId,

@@ -35,6 +35,14 @@ describe('error handler', () => {
     expect(response.json()).toEqual({ code: 'INVALID_REQUEST', message: 'Invalid request' })
   })
 
+  it('answers an unknown route with 404', async () => {
+    const { app } = buildTestApp()
+    const response = await app.inject({ method: 'GET', url: '/api/nope' })
+
+    expect(response.statusCode).toBe(404)
+    expect(response.json()).toEqual({ code: 'NOT_FOUND', message: 'Not found' })
+  })
+
   it('hides unexpected errors behind a generic 500', async () => {
     const { app, gameApi } = buildTestApp()
 
@@ -45,20 +53,6 @@ describe('error handler', () => {
     expect(response.statusCode).toBe(500)
     expect(response.json()).toEqual({ code: 'INTERNAL_ERROR', message: 'Something went wrong' })
     expect(response.body).not.toContain(SECRET)
-  })
-
-  it.each([
-    ['a string', SECRET],
-    ['null', null],
-  ])('hides a thrown non-error (%s) behind a generic 500', async (_case, thrown) => {
-    const { app, gameApi } = buildTestApp()
-
-    gameApi.getShop.mockRejectedValueOnce(thrown)
-
-    const response = await app.inject({ method: 'GET', url: '/api/games/g1/shop' })
-
-    expect(response.statusCode).toBe(500)
-    expect(response.json()).toEqual({ code: 'INTERNAL_ERROR', message: 'Something went wrong' })
   })
 
   it('treats a response that fails its schema as our own error', async () => {

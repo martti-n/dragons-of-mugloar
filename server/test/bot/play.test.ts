@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { MAX_TURNS, playGame, type TurnEvent } from '../src/bot/play'
-import type { GameApi } from '../src/game-api/client'
-import { GameApiError } from '../src/game-api/errors'
-import type { SolveResult } from '../src/schemas/game-api'
-import shop from './fixtures/shop.json'
+import { MAX_TURNS, playGame, type TurnEvent } from '../../src/bot/play'
+import type { GameApi } from '../../src/game-api/client'
+import { GameApiError } from '../../src/game-api/errors'
+import type { SolveResult } from '../../src/schemas/game-api'
+import shop from '../fixtures/shop.json'
 
 const ads = [
   { adId: 'risky', message: 'Help', reward: 80, expiresIn: 5, probability: 'Impossible' },

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError } from './client'
+import { api, ApiError } from '../../src/api/client'
 
 function mockFetch(respond: () => Response) {
   const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(respond()))

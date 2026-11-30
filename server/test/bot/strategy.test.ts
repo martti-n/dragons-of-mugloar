@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { chooseAd, choosePurchase } from '../src/bot/strategy'
-import shop from './fixtures/shop.json'
+import { chooseAd, choosePurchase } from '../../src/bot/strategy'
+import shop from '../fixtures/shop.json'
 
 function ad(probability: string, reward: number) {
   return { adId: `${probability}-${reward}`, message: 'Help', reward, expiresIn: 5, probability }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { summarizeScores } from '../src/bot/report'
+import { summarizeScores } from '../../src/bot/report'
 
 describe('summarizeScores', () => {
   it('counts games at 1000 or more as passed and reports the spread', () => {

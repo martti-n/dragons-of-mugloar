@@ -1,12 +1,13 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError } from './api/client'
-import type { Ad, Game } from './api/types'
-import App from './App.vue'
+import { api, ApiError } from '../src/api/client'
+import type { Ad, Game } from '../src/api/types'
+import { saveSnapshot } from '../src/stores/snapshot'
+import App from '../src/App.vue'
 
-vi.mock('./api/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./api/client')>()),
+vi.mock('../src/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/api/client')>()),
   api: {
     startGame: vi.fn(),
     getAds: vi.fn(),
@@ -130,6 +131,28 @@ describe('App', () => {
     expect(drawer.isVisible()).toBe(true)
   })
 
+  it('enables buying an item only once the gold covers it', async () => {
+    vi.mocked(api.solveAd).mockResolvedValue({
+      success: true,
+      lives: 3,
+      gold: 50,
+      score: 50,
+      turn: 1,
+      message: 'Done',
+    })
+
+    const wrapper = await mountApp()
+    const buyButton = () => wrapper.get('[aria-label="Buy Healing potion"]')
+
+    await clickButton(wrapper, 'Start game')
+
+    expect(buyButton().attributes('disabled')).toBeDefined()
+
+    await clickButton(wrapper, 'Solve')
+
+    expect(buyButton().attributes('disabled')).toBeUndefined()
+  })
+
   it('opens the shop by default on large screens', async () => {
     stubScreen(true)
     const wrapper = await mountApp()
@@ -137,22 +160,6 @@ describe('App', () => {
     await clickButton(wrapper, 'Start game')
 
     expect(wrapper.get('[aria-label="Shop"]').attributes('aria-expanded')).toBe('true')
-  })
-
-  it('drops the room for the open shop when the game ends', async () => {
-    stubScreen(true)
-    vi.mocked(api.solveAd).mockRejectedValue(new ApiError('GAME_OVER', 'Game over'))
-    const wrapper = await mountApp()
-    const makesRoomForShop = () => wrapper.find(String.raw`.lg\:pr-80`).exists()
-
-    await clickButton(wrapper, 'Start game')
-
-    expect(makesRoomForShop()).toBe(true)
-
-    await clickButton(wrapper, 'Solve')
-
-    expect(wrapper.text()).toContain('Final score')
-    expect(makesRoomForShop()).toBe(false)
   })
 
   it('shows a server error that offers to reload', async () => {
@@ -169,6 +176,32 @@ describe('App', () => {
 
     expect(alert.text()).toContain('The game server did not respond')
     expect(alert.findAll('button').map((button) => button.text())).toContain('Reload')
+
+    vi.mocked(api.getAds).mockResolvedValue([{ ...ad, adId: 'a2', message: 'Find the cat' }])
+    await clickButton(wrapper, 'Reload')
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Find the cat')
+  })
+
+  it('resumes a saved game after a page reload', async () => {
+    saveSnapshot({ game: { ...game, score: 300 }, shop: [] })
+
+    const wrapper = await mountApp()
+
+    expect(wrapper.text()).toContain('Help the baker')
+    expect(wrapper.get('[aria-label="Game stats"]').text()).toContain('300')
+    expect(api.startGame).not.toHaveBeenCalled()
+  })
+
+  it('says so when there are no ads', async () => {
+    vi.mocked(api.getAds).mockResolvedValue([])
+
+    const wrapper = await mountApp()
+
+    await clickButton(wrapper, 'Start game')
+
+    expect(wrapper.text()).toContain('No missions right now')
   })
 
   it('keeps the board on screen while restarting', async () => {

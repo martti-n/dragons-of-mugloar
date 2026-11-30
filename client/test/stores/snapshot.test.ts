@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { clearSnapshot, loadSnapshot, saveSnapshot, STORAGE_KEY, type Snapshot } from './snapshot'
+import {
+  clearSnapshot,
+  loadSnapshot,
+  saveSnapshot,
+  STORAGE_KEY,
+  type Snapshot,
+} from '../../src/stores/snapshot'
 
 const snapshot: Snapshot = {
   game: { gameId: 'g1', lives: 3, gold: 40, level: 1, score: 120, turn: 4 },

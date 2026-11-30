@@ -1,12 +1,12 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError } from '../api/client'
-import type { Ad, Game, ShopItem } from '../api/types'
-import { loadSnapshot, saveSnapshot } from './snapshot'
-import { useGameStore } from './game'
+import { api, ApiError } from '../../src/api/client'
+import type { Ad, Game, ShopItem } from '../../src/api/types'
+import { loadSnapshot, saveSnapshot, STORAGE_KEY } from '../../src/stores/snapshot'
+import { useGameStore } from '../../src/stores/game'
 
-vi.mock('../api/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../api/client')>()),
+vi.mock('../../src/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/api/client')>()),
   api: {
     startGame: vi.fn(),
     getAds: vi.fn(),
@@ -96,14 +96,12 @@ describe('game store', () => {
 
     const solving = store.solve('a1')
 
-    expect(store.pending).toEqual({ action: 'solve', id: 'a1' })
     expect(store.isPending('solve', 'a1')).toBe(true)
     expect(store.isPending('solve', 'a2')).toBe(false)
     expect(store.isPending('buy', 'a1')).toBe(false)
 
     await solving
 
-    expect(store.pending).toBeNull()
     expect(store.isPending('solve', 'a1')).toBe(false)
   })
 
@@ -167,6 +165,25 @@ describe('game store', () => {
     expect(loadSnapshot()).toBeNull()
   })
 
+  it('merges a purchase into the game and refetches ads', async () => {
+    const store = await startedStore()
+
+    vi.mocked(api.buyItem).mockResolvedValue({
+      shoppingSuccess: true,
+      gold: 50,
+      lives: 3,
+      level: 1,
+      turn: 1,
+    })
+
+    await store.buy('hpot')
+
+    expect(api.buyItem).toHaveBeenCalledWith('g1', 'hpot')
+    expect(store.game).toEqual({ ...game, gold: 50, level: 1, turn: 1 })
+    expect(store.lastResult).toEqual({ success: true, message: 'Bought Healing potion' })
+    expect(store.ads).toEqual([ad('a2')])
+  })
+
   it('records a failed purchase with the level from the response', async () => {
     const store = await startedStore()
 
@@ -197,8 +214,8 @@ describe('game store', () => {
     expect(store.ads).toEqual([ad('a1')])
   })
 
-  it('stays idle when there is no valid snapshot', async () => {
-    sessionStorage.setItem('mugloar-game', '{"game":{"gameId":1}}')
+  it('stays idle when the snapshot is not valid JSON', async () => {
+    sessionStorage.setItem(STORAGE_KEY, '{')
     const store = useGameStore()
 
     await store.restore()

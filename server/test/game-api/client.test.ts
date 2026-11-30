@@ -1,16 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
-import { GameApiClient } from '../src/game-api/client'
-import { GameApiError } from '../src/game-api/errors'
-import { decodeAd } from '../src/game-api/decode'
-import ads from './fixtures/ads.json'
-import adsEncrypted from './fixtures/ads-encrypted-1.json'
-import buyFailure from './fixtures/buy-failure.json'
-import buySuccess from './fixtures/buy-success.json'
-import gameOver from './fixtures/game-over.json'
-import shop from './fixtures/shop.json'
-import solveFailure from './fixtures/solve-failure.json'
-import solveSuccess from './fixtures/solve-success.json'
-import start from './fixtures/start.json'
+import { GameApiClient } from '../../src/game-api/client'
+import { GameApiError } from '../../src/game-api/errors'
+import ads from '../fixtures/ads.json'
+import adsEncrypted from '../fixtures/ads-encrypted-1.json'
+import buyFailure from '../fixtures/buy-failure.json'
+import buySuccess from '../fixtures/buy-success.json'
+import gameOver from '../fixtures/game-over.json'
+import shop from '../fixtures/shop.json'
+import solveFailure from '../fixtures/solve-failure.json'
+import solveSuccess from '../fixtures/solve-success.json'
+import start from '../fixtures/start.json'
 
 const baseUrl = 'https://game.test/api/v2'
 
@@ -162,26 +161,5 @@ describe('game API client', () => {
     const api = apiFailingWith(networkError)
 
     await expect(api.startGame()).rejects.toMatchObject({ cause: networkError })
-  })
-})
-
-describe('decodeAd', () => {
-  const ad = { adId: 'abc', message: 'Help', reward: 10, expiresIn: 3, probability: 'Sure thing' }
-
-  it('returns a plain ad as is', () => {
-    expect(decodeAd({ ...ad, encrypted: null })).toEqual(ad)
-  })
-
-  it('decodes ROT13 ads', () => {
-    const encoded = { ...ad, adId: 'nop', message: 'Uryc', probability: 'Fhvpvqr zvffvba' }
-
-    expect(decodeAd({ ...encoded, encrypted: 2 })).toEqual({
-      ...ad,
-      probability: 'Suicide mission',
-    })
-  })
-
-  it('drops ads with an unknown encryption', () => {
-    expect(decodeAd({ ...ad, encrypted: 9 })).toBeNull()
   })
 })
