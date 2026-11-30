@@ -31,7 +31,8 @@ Configuration is optional: copy `.env.example` to `.env` to change the port, the
 ## Playing
 
 - **Start game**, then pick an ad and press **Solve**. A success earns gold and score; a failure costs a life.
-- Each ad shows its difficulty label, an estimated success chance and how many turns it has left.
+- Each ad shows its difficulty label (coloured by risk), an estimated success chance and how many turns it has left.
+  Likely traps (an easy label with a high reward) get a red label and a warning.
   The ad with the best expected value is marked **Recommended** and pinned first. You can sort the rest by
   success chance, reward or expiry.
 - The **shop** (bag icon in the bottom bar) sells healing potions and items. Items raise your dragon's level.
