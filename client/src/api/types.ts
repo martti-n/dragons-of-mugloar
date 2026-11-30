@@ -14,7 +14,7 @@ export interface Ad {
   expiresIn: number
   probability: string
   successRate: number
-  score: number
+  expectedValue: number
   recommended: boolean
 }
 

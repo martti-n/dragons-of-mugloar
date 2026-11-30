@@ -3,9 +3,9 @@ import { z } from 'zod'
 import { config } from '../config'
 import { GameApiClient } from '../game-api/client'
 import { playGame, type TurnEvent } from './play'
-import { summarizeScores } from './report'
+import { summarizeScores, TARGET_SCORE } from './report'
 
-/** Each game takes about a minute and over 100 requests to a public API. */
+// Each game takes about a minute and over 100 requests to a public API.
 const MAX_GAMES = 100
 const USAGE = `usage: npm run bot -- [--games <1-${MAX_GAMES}>] [--no-items]`
 
@@ -85,7 +85,10 @@ for (let game = 1; game <= games; game++) {
 if (games > 1) {
   const { passed, min, median, max } = summarizeScores(scores)
 
-  console.log(`\n${passed}/${games} games reached 1000 (items ${buyItems ? 'on' : 'off'})`)
+  console.log(
+    `\n${passed}/${games} games reached ${TARGET_SCORE} (items ${buyItems ? 'on' : 'off'})`,
+  )
+
   console.log(`scores: min ${min}, median ${median}, max ${max}\n`)
 
   for (const [label, { samples, successes }] of labels) {

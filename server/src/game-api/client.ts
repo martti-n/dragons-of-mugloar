@@ -7,7 +7,7 @@ import {
   rawAdSchema,
   shopItemSchema,
   solveResultSchema,
-} from './schemas'
+} from '../schemas/game-api'
 
 export interface GameApiOptions {
   baseUrl: string

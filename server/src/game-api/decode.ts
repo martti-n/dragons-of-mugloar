@@ -1,4 +1,4 @@
-import type { Ad, RawAd } from './schemas'
+import type { Ad, RawAd } from '../schemas/game-api'
 
 const base64 = (text: string) => Buffer.from(text, 'base64').toString('utf8')
 
@@ -9,7 +9,6 @@ const rot13 = (text: string) =>
     return String.fromCharCode(((char.charCodeAt(0) - start + 13) % 26) + start)
   })
 
-// 1 is verified against the live API; 2 is assumed ROT13 from a ROT13 label seen once.
 const decoders: Record<number, (text: string) => string> = { 1: base64, 2: rot13 }
 
 /** Returns the ad in plain text, or null when the encryption is unknown and the ad cannot be solved. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EvaluatedAd } from '../src/evaluator'
 import { GameApiError } from '../src/game-api/errors'
-import type { BuyResult, Game, SolveResult } from '../src/game-api/schemas'
+import type { BuyResult, Game, SolveResult } from '../src/schemas/game-api'
 import ads from './fixtures/ads.json'
 import shop from './fixtures/shop.json'
 import { buildTestApp } from './helpers'

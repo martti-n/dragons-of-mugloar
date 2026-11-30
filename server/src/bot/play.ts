@@ -1,38 +1,41 @@
 import type { EvaluatedAd } from '../evaluator'
 import type { GameApi } from '../game-api/client'
 import { GameApiError } from '../game-api/errors'
-import type { BuyResult, ShopItem, SolveResult } from '../game-api/schemas'
+import type { BuyResult, ShopItem, SolveResult } from '../schemas/game-api'
 import { chooseAd, choosePurchase } from './strategy'
+
+/** The longest measured game took about 250 turns; one still running at this point means the API misbehaves. */
+export const MAX_TURNS = 1000
 
 export type TurnEvent =
   | { type: 'solve'; ad: EvaluatedAd; result: SolveResult }
   | { type: 'buy'; item: ShopItem; result: BuyResult }
 
-/** Plays one game until no lives are left. A game over from the API ends it normally. */
 export async function playGame(
   api: GameApi,
   { buyItems }: { buyItems: boolean },
   onTurn: (event: TurnEvent) => void = () => {},
 ) {
-  const start = await api.startGame()
-  const { gameId } = start
-  let { lives, gold, level, score, turn } = start
+  const game = await api.startGame()
+  const { gameId, lives: startingLives } = game
   const shop = await api.getShop(gameId)
-  const owned = new Set<string>()
 
   try {
-    while (lives > 0) {
-      const item = choosePurchase({ lives, gold, owned }, shop, buyItems)
+    while (game.lives > 0) {
+      if (game.turn >= MAX_TURNS) {
+        throw new Error(`Still alive after ${game.turn} turns`)
+      }
+
+      const item = choosePurchase({ ...game, startingLives }, shop, buyItems)
 
       if (item) {
         const result = await api.buyItem(gameId, item.id)
 
         if (!result.shoppingSuccess) {
-          throw new Error(`buying ${item.id} failed with ${gold} gold`)
+          throw new Error(`Buying ${item.id} failed with ${game.gold} gold`)
         }
 
-        ;({ lives, gold, level, turn } = result)
-        owned.add(item.id)
+        Object.assign(game, result)
         onTurn({ type: 'buy', item, result })
         continue
       }
@@ -40,12 +43,12 @@ export async function playGame(
       const ad = chooseAd(await api.getAds(gameId))
 
       if (!ad) {
-        throw new Error('no ads to solve')
+        throw new Error('No ads to solve')
       }
 
       const result = await api.solveAd(gameId, ad.adId)
 
-      ;({ lives, gold, score, turn } = result)
+      Object.assign(game, result)
       onTurn({ type: 'solve', ad, result })
     }
   } catch (error) {
@@ -54,5 +57,5 @@ export async function playGame(
     }
   }
 
-  return { score, turns: turn, level }
+  return { score: game.score, turns: game.turn, level: game.level }
 }

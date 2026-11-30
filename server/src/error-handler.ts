@@ -1,6 +1,6 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify'
 import { GameApiError, type GameApiErrorCode } from './game-api/errors'
-import type { ErrorBody, ErrorCode } from './schemas/common'
+import type { ErrorBody, ErrorCode } from './schemas/errors'
 
 interface MappedError {
   status: number
@@ -29,14 +29,11 @@ const upstreamErrors: Record<GameApiErrorCode, MappedError> = {
   INVALID_RESPONSE: { status: 502, code: 'UPSTREAM_ERROR' },
 }
 
-// `unknown`, not FastifyError: Fastify passes on whatever was thrown, even a string or null.
 function mapError(error: unknown): MappedError {
   if (error instanceof GameApiError) {
     return upstreamErrors[error.code]
   }
 
-  // Fastify's own client errors keep their status: route input validation (400), an empty JSON body (400),
-  // an unsupported media type (415). Everything else, including a response that fails its schema, is ours.
   const status =
     error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number'
       ? error.statusCode
@@ -57,7 +54,7 @@ export function errorHandler(error: FastifyError, request: FastifyRequest, reply
   if (status >= 500) {
     request.log.error({ err: error }, code)
   } else {
-    request.log.info({ err: error }, code)
+    request.log.warn({ err: error }, code)
   }
 
   reply.code(status).send(body(code))

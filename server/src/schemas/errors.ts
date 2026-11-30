@@ -1,12 +1,5 @@
 import { z } from 'zod'
 
-/** IDs go into upstream URL paths, so only plain alphanumeric IDs are accepted. */
-const idSchema = z.string().regex(/^[A-Za-z0-9]{1,32}$/)
-
-export const gameParamsSchema = z.object({ gameId: idSchema })
-export const adParamsSchema = gameParamsSchema.extend({ adId: idSchema })
-export const itemParamsSchema = gameParamsSchema.extend({ itemId: idSchema })
-
 export const errorCodes = [
   'INVALID_REQUEST',
   'NOT_FOUND',

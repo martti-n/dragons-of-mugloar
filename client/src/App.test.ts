@@ -23,7 +23,7 @@ const ad: Ad = {
   expiresIn: 3,
   probability: 'Piece of cake',
   successRate: 0.97,
-  score: 31.7,
+  expectedValue: 31.7,
   recommended: true,
 }
 

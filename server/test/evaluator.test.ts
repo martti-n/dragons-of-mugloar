@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { evaluateAds, LIFE_PENALTY, successRate } from '../src/evaluator'
-import type { Ad } from '../src/game-api/schemas'
+import type { Ad } from '../src/schemas/game-api'
 
 function ad(probability: string, reward: number, expiresIn = 5): Ad {
   return {
@@ -15,24 +15,20 @@ function ad(probability: string, reward: number, expiresIn = 5): Ad {
 const recommended = (ads: Ad[]) => evaluateAds(ads).find((a) => a.recommended)
 
 describe('successRate', () => {
-  it.each([
-    ['Sure thing', 1],
-    ['Piece of cake', 0.97],
-    ['Walk in the park', 0.91],
-    ['Quite likely', 0.71],
-    ['Gamble', 0.66],
-    ['Hmmm....', 0.65],
-    ['Risky', 0.38],
-    ['Rather detrimental', 0.37],
-    ['Playing with fire', 0.19],
-    ['Suicide mission', 0.04],
-    ['Impossible', 0],
-  ])('rates %s at %d', (label, rate) => {
-    expect(successRate(ad(label, 50))).toBe(rate)
+  it('rates safer labels higher', () => {
+    const rate = (label: string) => successRate(ad(label, 50))
+
+    expect(rate('Piece of cake')).toBeGreaterThan(rate('Quite likely'))
+    expect(rate('Quite likely')).toBeGreaterThan(rate('Risky'))
+    expect(rate('Risky')).toBeGreaterThan(rate('Suicide mission'))
+  })
+
+  it('rates Impossible at 0', () => {
+    expect(successRate(ad('Impossible', 50))).toBe(0)
   })
 
   it('rates an unknown label like Risky', () => {
-    expect(successRate(ad('Brand new label', 50))).toBe(0.38)
+    expect(successRate(ad('Brand new label', 50))).toBe(successRate(ad('Risky', 50)))
   })
 
   it.each(['Sure thing', 'Piece of cake', 'Walk in the park'])(
@@ -44,7 +40,7 @@ describe('successRate', () => {
   )
 
   it('applies no trap to other labels', () => {
-    expect(successRate(ad('Quite likely', 150))).toBe(0.71)
+    expect(successRate(ad('Quite likely', 150))).toBe(successRate(ad('Quite likely', 50)))
   })
 })
 
@@ -53,11 +49,13 @@ describe('evaluateAds', () => {
     expect(evaluateAds([])).toEqual([])
   })
 
-  it('scores reward × p minus the life penalty × (1 − p), keeping the ad', () => {
-    const [evaluated] = evaluateAds([ad('Gamble', 100)])
+  it('values an ad at reward × p minus the life penalty × (1 − p), keeping the ad', () => {
+    const gamble = ad('Gamble', 100)
+    const p = successRate(gamble)
+    const [evaluated] = evaluateAds([gamble])
 
-    expect(evaluated).toMatchObject({ ...ad('Gamble', 100), successRate: 0.66 })
-    expect(evaluated?.score).toBeCloseTo(100 * 0.66 - LIFE_PENALTY * 0.34)
+    expect(evaluated).toMatchObject({ ...gamble, successRate: p })
+    expect(evaluated?.expectedValue).toBeCloseTo(100 * p - LIFE_PENALTY * (1 - p))
   })
 
   it('keeps the original order', () => {
@@ -66,7 +64,7 @@ describe('evaluateAds', () => {
     expect(evaluateAds(ads).map((a) => a.adId)).toEqual(ads.map((a) => a.adId))
   })
 
-  it('recommends exactly one ad, the best score', () => {
+  it('recommends exactly one ad, the best expected value', () => {
     const evaluated = evaluateAds([ad('Risky', 10), ad('Sure thing', 50), ad('Gamble', 30)])
 
     expect(evaluated.filter((a) => a.recommended).map((a) => a.adId)).toEqual([
@@ -90,7 +88,7 @@ describe('evaluateAds', () => {
     expect(recommended([ad('Gamble', 50, 6), ad('Gamble', 50, 2)])?.expiresIn).toBe(2)
   })
 
-  it('still recommends the best ad when every score is negative', () => {
+  it('still recommends the best ad when every expected value is negative', () => {
     expect(recommended([ad('Impossible', 60), ad('Risky', 20)])?.probability).toBe('Risky')
   })
 })

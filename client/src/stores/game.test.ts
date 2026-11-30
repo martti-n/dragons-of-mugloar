@@ -26,7 +26,7 @@ const ad = (adId: string): Ad => ({
   expiresIn: 5,
   probability: 'Piece of cake',
   successRate: 0.97,
-  score: 10,
+  expectedValue: 10,
   recommended: false,
 })
 

@@ -6,7 +6,7 @@ function ad(probability: string, reward: number) {
   return { adId: `${probability}-${reward}`, message: 'Help', reward, expiresIn: 5, probability }
 }
 
-const none = new Set<string>()
+const state = (lives: number, gold: number) => ({ lives, startingLives: 3, gold })
 
 describe('chooseAd', () => {
   it('returns undefined when there are no ads', () => {
@@ -22,29 +22,26 @@ describe('chooseAd', () => {
 
 describe('choosePurchase', () => {
   it('buys a potion below 3 lives when gold covers it', () => {
-    expect(choosePurchase({ lives: 2, gold: 50, owned: none }, shop, false)?.id).toBe('hpot')
+    expect(choosePurchase(state(2, 50), shop, false)?.id).toBe('hpot')
   })
 
   it('buys nothing below 3 lives without enough gold', () => {
-    expect(choosePurchase({ lives: 2, gold: 49, owned: none }, shop, true)).toBeUndefined()
+    expect(choosePurchase(state(2, 49), shop, true)).toBeUndefined()
   })
 
   it('buys no items unless asked to', () => {
-    expect(choosePurchase({ lives: 3, gold: 500, owned: none }, shop, false)).toBeUndefined()
+    expect(choosePurchase(state(3, 500), shop, false)).toBeUndefined()
   })
 
   it('keeps 50 gold back for a potion when buying items', () => {
-    expect(choosePurchase({ lives: 3, gold: 149, owned: none }, shop, true)).toBeUndefined()
+    expect(choosePurchase(state(3, 149), shop, true)).toBeUndefined()
   })
 
-  it('buys the cheapest item not owned yet', () => {
-    expect(choosePurchase({ lives: 3, gold: 150, owned: none }, shop, true)?.id).toBe('cs')
-    expect(choosePurchase({ lives: 3, gold: 150, owned: new Set(['cs']) }, shop, true)?.id).toBe(
-      'gas',
-    )
+  it('buys the cheapest item', () => {
+    expect(choosePurchase(state(3, 500), shop, true)?.cost).toBe(100)
   })
 
   it('heals before buying items', () => {
-    expect(choosePurchase({ lives: 2, gold: 500, owned: none }, shop, true)?.id).toBe('hpot')
+    expect(choosePurchase(state(2, 500), shop, true)?.id).toBe('hpot')
   })
 })

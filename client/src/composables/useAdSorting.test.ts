@@ -10,7 +10,7 @@ const ad = (adId: string, fields: Partial<Ad>): Ad => ({
   expiresIn: 5,
   probability: 'Piece of cake',
   successRate: 0.9,
-  score: 0,
+  expectedValue: 0,
   recommended: false,
   ...fields,
 })

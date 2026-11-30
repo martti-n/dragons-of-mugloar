@@ -5,15 +5,19 @@ import {
   rawAdSchema,
   shopItemSchema,
   solveResultSchema,
-} from '../game-api/schemas'
-import { adParamsSchema, errorResponses, gameParamsSchema, itemParamsSchema } from './common'
+} from './game-api'
 
-// Response bodies reuse the game API schemas: they list only the fields we use, and the
-// serializer strips everything else (for example `highScore`).
+import { errorResponses } from './errors'
+
+const idSchema = z.string().regex(/^[A-Za-z0-9]{1,32}$/)
+
+const gameParamsSchema = z.object({ gameId: idSchema })
+const adParamsSchema = gameParamsSchema.extend({ adId: idSchema })
+const itemParamsSchema = gameParamsSchema.extend({ itemId: idSchema })
 
 const evaluatedAdSchema = rawAdSchema.omit({ encrypted: true }).extend({
   successRate: z.number(),
-  score: z.number(),
+  expectedValue: z.number(),
   recommended: z.boolean(),
 })
 

@@ -1,4 +1,4 @@
-const TARGET_SCORE = 1000
+export const TARGET_SCORE = 1000
 
 export function summarizeScores(scores: number[]) {
   const sorted = [...scores].sort((a, b) => a - b)
@@ -9,7 +9,6 @@ export function summarizeScores(scores: number[]) {
       : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2
 
   return {
-    games: scores.length,
     passed: scores.filter((score) => score >= TARGET_SCORE).length,
     min: sorted[0] ?? 0,
     median,
