@@ -34,10 +34,9 @@ const riskTone = computed(() => {
   return 'danger'
 })
 
-const details = computed(() => [
-  `${Math.round(ad.successRate * 100)}% success`,
-  `${ad.expiresIn} ${ad.expiresIn === 1 ? 'turn' : 'turns'} left`,
-])
+const successLabel = computed(() => `${Math.round(ad.successRate * 100)}% success`)
+
+const turnsLeft = computed(() => `${ad.expiresIn} ${ad.expiresIn === 1 ? 'turn' : 'turns'} left`)
 </script>
 
 <template>
@@ -62,10 +61,9 @@ const details = computed(() => [
     </p>
 
     <p class="mt-auto flex flex-wrap gap-x-2 text-sm text-muted-foreground tabular-nums">
-      <template v-for="(detail, index) in details" :key="detail">
-        <span v-if="index > 0" aria-hidden="true">·</span>
-        <span>{{ detail }}</span>
-      </template>
+      <span>{{ successLabel }}</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ turnsLeft }}</span>
     </p>
 
     <BaseButton
