@@ -6,6 +6,8 @@ import { clearSnapshot, loadSnapshot, saveSnapshot } from './snapshot'
 
 type Status = 'idle' | 'playing' | 'gameOver'
 
+export const GOAL_SCORE = 1000
+
 export interface ActionResult {
   success: boolean
   message: string

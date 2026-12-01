@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useGameStore } from '../stores/game'
+import { GOAL_SCORE, useGameStore } from '../stores/game'
 import BaseButton from './ui/BaseButton.vue'
 
 const store = useGameStore()
@@ -14,7 +14,7 @@ const steps = [
     text: 'Healing potions restore a life. Items level up your dragon.',
   },
   {
-    title: 'Reach 1000 points',
+    title: `Reach ${GOAL_SCORE} points`,
     text: 'A failed mission costs a life. Run out of lives and the game is over.',
   },
 ]

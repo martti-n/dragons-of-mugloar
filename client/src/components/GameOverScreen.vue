@@ -1,20 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useGameStore } from '../stores/game'
+import { GOAL_SCORE, useGameStore } from '../stores/game'
 import BaseButton from './ui/BaseButton.vue'
 import BaseStat from './ui/BaseStat.vue'
-
-const GOAL = 1000
 
 const store = useGameStore()
 
 const score = computed(() => store.game?.score ?? 0)
-const reachedGoal = computed(() => score.value >= GOAL)
+const reachedGoal = computed(() => score.value >= GOAL_SCORE)
 
 const goalMessage = computed(() =>
   reachedGoal.value
-    ? `Your dragon earned its keep: you passed the ${GOAL}-point goal.`
-    : `${GOAL - score.value} points short of the ${GOAL}-point goal this time.`,
+    ? `Your dragon earned its keep: you passed the ${GOAL_SCORE}-point goal.`
+    : `Short of the ${GOAL_SCORE}-point goal by ${GOAL_SCORE - score.value} this time.`,
 )
 </script>
 
