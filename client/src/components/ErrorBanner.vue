@@ -9,7 +9,7 @@ const store = useGameStore()
   <div
     v-if="store.error"
     role="alert"
-    class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-danger/25 bg-danger/10 p-3 text-sm text-danger"
+    class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-danger/25 bg-surface p-3 text-sm text-danger shadow-floating"
   >
     <p>{{ store.error }}</p>
     <div class="flex gap-2">

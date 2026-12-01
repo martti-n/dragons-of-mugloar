@@ -32,7 +32,6 @@ onMounted(() => {
       </header>
 
       <main class="flex flex-col gap-4">
-        <ErrorBanner />
         <StartScreen v-if="store.status === 'idle'" />
         <GameOverScreen v-else-if="store.status === 'gameOver'" />
         <AdList v-else />
@@ -40,7 +39,10 @@ onMounted(() => {
     </div>
   </div>
 
-  <ResultToast />
+  <div class="pointer-events-none fixed inset-x-4 top-4 z-toast flex flex-col items-center gap-2">
+    <ErrorBanner class="pointer-events-auto w-full max-w-xl" />
+    <ResultToast />
+  </div>
 
   <GameBar v-model:shop-open="shopOpen" shop-id="shop-drawer" />
 
