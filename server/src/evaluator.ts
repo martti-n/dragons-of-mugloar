@@ -2,7 +2,7 @@ import type { Ad } from './schemas/game-api'
 
 const RISKY_RATE = 0.38
 
-/** Measured success rate per `probability` label, rounded (safe labels: below the trap reward). */
+/** Measured success rate per label, rounded */
 const SUCCESS_RATES: Record<string, number> = {
   'Sure thing': 1,
   'Piece of cake': 0.97,
@@ -17,9 +17,11 @@ const SUCCESS_RATES: Record<string, number> = {
   Impossible: 0,
 }
 
-/** Safe labels never succeeded at or above this reward: a high reward on an easy ad is a trap. */
-const TRAP_LABELS = new Set(['Sure thing', 'Piece of cake', 'Walk in the park'])
-const TRAP_REWARD_THRESHOLD = 135
+/**
+ * Ads with this wording failed every time they were tried, despite an easy label. Reward cannot
+ * tell them apart: ordinary rewards grow during a game until they overlap with the traps'.
+ */
+const TRAP_MESSAGE = /super\s+awesome/i
 
 /**
  * What a lost life costs, in score. Well above a potion's 50 gold: the game has no turn limit,
@@ -34,8 +36,8 @@ export interface EvaluatedAd extends Ad {
   trap: boolean
 }
 
-export function isTrap({ probability, reward }: Ad) {
-  return TRAP_LABELS.has(probability) && reward >= TRAP_REWARD_THRESHOLD
+export function isTrap({ message }: Ad) {
+  return TRAP_MESSAGE.test(message)
 }
 
 export function successRate(ad: Ad) {

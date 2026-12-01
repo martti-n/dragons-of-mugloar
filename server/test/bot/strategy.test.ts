@@ -14,9 +14,11 @@ describe('chooseAd', () => {
   })
 
   it('picks the recommended ad', () => {
-    expect(
-      chooseAd([ad('Impossible', 80), ad('Sure thing', 150), ad('Piece of cake', 40)])?.adId,
-    ).toBe('Piece of cake-40')
+    const trap = { ...ad('Sure thing', 150), message: 'Steal super awesome pot' }
+
+    expect(chooseAd([ad('Impossible', 80), trap, ad('Piece of cake', 40)])?.adId).toBe(
+      'Piece of cake-40',
+    )
   })
 
   it('still picks an ad when none is recommended', () => {

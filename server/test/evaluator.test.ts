@@ -12,6 +12,11 @@ function ad(probability: string, reward: number, expiresIn = 5): Ad {
   }
 }
 
+const trapAd = (probability: string, reward: number): Ad => ({
+  ...ad(probability, reward),
+  message: 'Steal super awesome diamond pot from the baker',
+})
+
 const recommended = (ads: Ad[]) => evaluateAds(ads).find((a) => a.recommended)
 
 describe('successRate', () => {
@@ -31,29 +36,35 @@ describe('successRate', () => {
     expect(successRate(ad('Brand new label', 50))).toBe(successRate(ad('Risky', 50)))
   })
 
+  it('rates a trap at 0, whatever its label', () => {
+    expect(successRate(trapAd('Sure thing', 50))).toBe(0)
+    expect(successRate(trapAd('Gamble', 50))).toBe(0)
+  })
+
   it.each(['Sure thing', 'Piece of cake', 'Walk in the park'])(
-    'treats %s at reward 135 or more as a trap',
+    'rates %s the same at any reward',
     (label) => {
-      expect(successRate(ad(label, 134))).toBeGreaterThan(0.9)
-      expect(successRate(ad(label, 135))).toBe(0)
+      expect(successRate(ad(label, 400))).toBe(successRate(ad(label, 10)))
     },
   )
-
-  it('applies no trap to other labels', () => {
-    expect(successRate(ad('Quite likely', 150))).toBe(successRate(ad('Quite likely', 50)))
-  })
 })
 
 describe('isTrap', () => {
-  it('flags a safe label at reward 135 or more', () => {
-    expect(isTrap(ad('Sure thing', 134))).toBe(false)
-    expect(isTrap(ad('Sure thing', 135))).toBe(true)
+  it.each(['super awesome', 'SUPER  Awesome'])('flags a message with "%s"', (words) => {
+    expect(isTrap({ ...ad('Sure thing', 10), message: `Steal ${words} pot` })).toBe(true)
   })
 
-  it('never flags other labels', () => {
-    expect(isTrap(ad('Quite likely', 150))).toBe(false)
-    expect(isTrap(ad('Impossible', 150))).toBe(false)
+  it('never flags an ad for its reward or label alone', () => {
+    expect(isTrap(ad('Sure thing', 400))).toBe(false)
+    expect(isTrap(ad('Impossible', 400))).toBe(false)
   })
+
+  it.each(['Help the awesome baker', 'Escort the super chicken'])(
+    'does not flag "%s"',
+    (message) => {
+      expect(isTrap({ ...ad('Sure thing', 10), message })).toBe(false)
+    },
+  )
 })
 
 describe('evaluateAds', () => {
@@ -85,14 +96,14 @@ describe('evaluateAds', () => {
   })
 
   it('marks trapped ads', () => {
-    const [trapped, safe] = evaluateAds([ad('Sure thing', 150), ad('Sure thing', 50)])
+    const [trapped, safe] = evaluateAds([trapAd('Sure thing', 150), ad('Sure thing', 150)])
 
     expect(trapped?.trap).toBe(true)
     expect(safe?.trap).toBe(false)
   })
 
   it('never prefers a trapped safe ad over a modest safe one', () => {
-    expect(recommended([ad('Sure thing', 150), ad('Piece of cake', 40)])?.probability).toBe(
+    expect(recommended([trapAd('Sure thing', 150), ad('Piece of cake', 40)])?.probability).toBe(
       'Piece of cake',
     )
   })
@@ -112,6 +123,6 @@ describe('evaluateAds', () => {
   })
 
   it('recommends nothing when every ad is certain to fail', () => {
-    expect(recommended([ad('Impossible', 60), ad('Sure thing', 150)])).toBeUndefined()
+    expect(recommended([ad('Impossible', 60), trapAd('Sure thing', 150)])).toBeUndefined()
   })
 })
