@@ -14,8 +14,7 @@ const headingId = useId()
   <section :aria-labelledby="headingId" class="flex flex-col gap-3 p-4">
     <h2 :id="headingId" class="text-lg font-semibold">Shop</h2>
     <p class="text-sm text-muted-foreground">
-      Items raise your dragon's level, which helps with harder missions. A healing potion restores a
-      life.
+      Items raise your dragon's level. A healing potion restores a life.
     </p>
 
     <ul class="divide-y divide-border">
