@@ -4,8 +4,8 @@ A web app and a bot for both adventures on [dragonsofmugloar.com](https://dragon
 
 - **Visual adventure:** a Vue app where you start a game, pick ads to solve, buy items and track score,
   gold and lives, with help deciding which ad to take.
-- **Scripting adventure:** a command-line bot that plays on its own and passed 1000 points in all 100 of
-  its latest games with the default strategy.
+- **Scripting adventure:** a command-line bot that plays on its own and passed 1000 points in all 100 games
+  of its latest benchmark (lowest 2398, median 4273).
 
 ## Stack
 
@@ -71,8 +71,8 @@ expectedValue = reward × p − lifePenalty × (1 − p)
 (300 by default).
 
 - **Why a penalty.** Scoring by `reward × p` alone ignores that a failure costs a life, and losing the last one ends
-  the game. For example, a 150-gold "Risky" ad (38%) would beat a 40-gold "Piece of cake" (97%) by 57 to 39. With
-  the penalty they come to −129 and 30, so the safe ad wins. The default is a cautious choice, not a tuned optimum.
+  the game. For example, a 150-gold "Risky" ad (41%) would beat a 40-gold "Piece of cake" (96%) by 62 to 38. With
+  the penalty they come to −116 and 26, so the safe ad wins. The default is a cautious choice, not a tuned optimum.
 - **Why traps get a rule of their own.** Some ads look easy and pay well, but have failed every time they were
   tried. Their message says "super awesome", so the bot recognises them by that wording and rates them as certain
   failures. Reward cannot tell them apart, because ordinary rewards grow during a game too.
@@ -158,11 +158,16 @@ Tests use recorded API responses and never call the live game API.
 
 ## Measurements
 
-| Run                         | Games | Reached 1000 | Min  | Median              | Max  |
-| --------------------------- | ----- | ------------ | ---- | ------------------- | ---- |
-| Old trap rule, items        | 170   | 169          | 976  | 3364-3850 (per run) | 5724 |
-| New trap rule, items        | 50    | 50           | 3095 | 4234                | 5934 |
-| New trap rule, potions only | 50    | 50           | 1854 | 2965                | 3606 |
+| Run                            | Games | Reached 1000 | Min  | Median              | Max  |
+| ------------------------------ | ----- | ------------ | ---- | ------------------- | ---- |
+| Old trap rule, items           | 170   | 169          | 976  | 3364-3850 (per run) | 5724 |
+| New trap rule, items, recorded | 50    | 50           | 3095 | 4234                | 5934 |
+| New trap rule, potions only    | 50    | 50           | 1854 | 2965                | 3606 |
+| New trap rule, items, later    | 100   | 100          | 2614 | 4347.5              | 6220 |
+| Updated success rates, items   | 100   | 100          | 2398 | 4273                | 5996 |
+
+Only the last run used the current success rates and its own success rates were similar; it kept the new trap rule. "Recorded games" below means
+the 50 recorded games with items and the 50 with potions only, for which every ad list and action was saved.
 
 One potions-only game hit an API timeout at 2938 points and is counted as passed; the benchmark command would score
 it 0. The old and new runs were played at different times, so the trap rule may not explain the whole difference.
@@ -170,13 +175,12 @@ it 0. The old and new runs were played at different times, so the trap rule may 
 - **Finding the traps.** "Easy" ads are "Sure thing", "Piece of cake" and "Walk in the park". In my first
   measurement (20 games, 1385 solves) every easy ad paying 135 gold or more failed (0 of 73), so I treated them all
   as traps. Playing by hand showed that later in a game many such ads are ordinary ones whose rewards have grown,
-  and that the real traps share a wording. In the 50 new games with items, 858 of the 1560 ads the old rule would
-  have flagged (55%) were not traps. Over the 100 new games, "super awesome" ads failed 263 of 263 times, each with
+  and that the real traps share a wording. In the 50 recorded games with items, 858 of the 1560 ads the old rule would
+  have flagged (55%) were not traps. Over the 100 recorded games, "super awesome" ads failed 263 of 263 times, each with
   the game's own trap message, which none of the other 6810 solves got.
-- **Success rates.** The evaluator's rates come from that first measurement, with easy labels measured on ads paying
-  under 135. The new games agree closely except for "Gamble" (55%, the evaluator uses 66%), "Walk in the park"
-  (86%, uses 91%) and "Quite likely" (78%, uses 71%). I left the rates alone, because in those games the bot chose
-  which ads to solve. Success rates showed no clear change with level.
+- **Success rates.** The evaluator's rates are calculated over the 200 games with the new trap rule that were played
+  before the last run. "Sure thing" uses only the recorded games, because the later run did not separate traps from
+  other ads. Success rates showed no clear change with level.
 - **Games get harder.** There is no hard turn limit, but easy ads run out: with items, 89% of the ad lists had an
   easy non-trap ad at turns 40-49, 10% at 60-69 and none from turn 70.
 

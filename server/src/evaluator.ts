@@ -1,19 +1,19 @@
 import type { Ad } from './schemas/game-api'
 
-const RISKY_RATE = 0.38
+const RISKY_RATE = 0.41
 
 /** Measured success rate per label, rounded */
 const SUCCESS_RATES: Record<string, number> = {
   'Sure thing': 1,
-  'Piece of cake': 0.97,
-  'Walk in the park': 0.91,
-  'Quite likely': 0.71,
-  Gamble: 0.66,
+  'Piece of cake': 0.96,
+  'Walk in the park': 0.86,
+  'Quite likely': 0.77,
+  Gamble: 0.52,
   'Hmmm....': 0.65,
   Risky: RISKY_RATE,
-  'Rather detrimental': 0.37,
-  'Playing with fire': 0.19,
-  'Suicide mission': 0.04,
+  'Rather detrimental': 0.38,
+  'Playing with fire': 0.24,
+  'Suicide mission': 0.06,
   Impossible: 0,
 }
 
