@@ -29,9 +29,10 @@ describe('AdCard', () => {
     setActivePinia(createPinia())
   })
 
-  it('shows the success chance and the turns left', () => {
-    const text = mountCard({ successRate: 0.91, expiresIn: 1 }).text()
+  it('shows the reward, the success chance and the turns left', () => {
+    const text = mountCard({ reward: 73, successRate: 0.91, expiresIn: 1 }).text()
 
+    expect(text).toContain('73 gold')
     expect(text).toContain('91% success')
     expect(text).toContain('1 turn left')
   })
