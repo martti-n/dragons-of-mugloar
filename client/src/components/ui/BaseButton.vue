@@ -31,7 +31,7 @@ const sizes = {
     type="button"
     :disabled="disabled || loading"
     :aria-busy="loading || undefined"
-    class="inline-flex cursor-pointer items-center justify-center rounded-control font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
+    class="inline-flex cursor-pointer items-center justify-center rounded-control font-display font-semibold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-50"
     :class="[variants[variant], sizes[size]]"
   >
     <template v-if="loading && loadingLabel">{{ loadingLabel }}</template>

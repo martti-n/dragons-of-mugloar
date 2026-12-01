@@ -1,43 +1,53 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/cinzel';
+@import '@fontsource-variable/vollkorn';
 
 /**
- * Design tokens: each role points at a Tailwind palette colour. Components use only these roles
- * (bg-primary, text-muted-foreground), so a retheme is a change in this block. Each background
- * role has a matching -foreground colour for text on it.
+ * Design tokens: parchment and ink. Components use only these roles (bg-primary,
+ * text-muted-foreground), so a retheme is a change in this block. Each background role has a
+ * matching -foreground colour for text on it. The colours are custom: Tailwind's palette has no
+ * warm paper tones.
  */
 @theme {
-  --color-background: var(--color-slate-50);
-  --color-foreground: var(--color-slate-900);
+  --color-background: #f1e7d0;
+  --color-foreground: #2b1d12;
 
-  --color-surface: var(--color-white);
+  --color-surface: #fbf6ea;
   --color-surface-foreground: var(--color-foreground);
 
-  --color-muted: var(--color-slate-100);
-  --color-muted-foreground: var(--color-slate-600);
+  --color-muted: #ebe0c8;
+  --color-muted-foreground: #6b5440;
 
-  --color-primary: var(--color-blue-600);
-  --color-primary-foreground: var(--color-white);
+  --color-primary: #7a1d24;
+  --color-primary-foreground: var(--color-surface);
 
-  --color-secondary: var(--color-slate-100);
+  --color-secondary: #e4d6b8;
   --color-secondary-foreground: var(--color-foreground);
 
-  --color-accent: var(--color-violet-700);
-  --color-accent-foreground: var(--color-white);
+  --color-accent: #8a6212;
+  --color-accent-foreground: var(--color-surface);
 
-  --color-success: var(--color-emerald-700);
-  --color-warning: var(--color-amber-800);
-  --color-danger: var(--color-red-700);
+  --color-success: #3f6b2a;
+  --color-warning: #9a4a0f;
+  --color-danger: #b42318;
 
-  --color-border: var(--color-slate-200);
+  --color-border: #cdb68c;
   --color-ring: var(--color-primary);
 
-  --radius-control: 0.375rem;
-  --radius-card: 0.5rem;
+  --radius-control: 0.25rem;
+  --radius-card: 0.375rem;
   --radius-pill: 9999px;
-  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-floating: 0 10px 25px -5px rgb(0 0 0 / 0.15), 0 4px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-card: 0 1px 2px 0 color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  --shadow-floating:
+    0 10px 25px -5px color-mix(in srgb, var(--color-foreground) 20%, transparent),
+    0 4px 10px -6px color-mix(in srgb, var(--color-foreground) 15%, transparent);
 
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Vollkorn Variable', Georgia, serif;
+  --font-display: 'Cinzel Variable', Georgia, serif;
+
+  /* Serif reads smaller than sans, so the two smallest steps are 1px up from Tailwind's. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
 }
 
 @utility z-drawer {
@@ -62,6 +72,13 @@
   }
 
   body {
-    @apply bg-background font-sans text-foreground antialiased;
+    @apply bg-background font-serif text-foreground antialiased;
+    /* Lining figures, so numbers like gold and score sit on the baseline at full height. */
+    font-feature-settings: 'lnum';
+  }
+
+  h1,
+  h2 {
+    @apply font-display tracking-wide;
   }
 }

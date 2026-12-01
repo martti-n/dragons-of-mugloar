@@ -27,7 +27,7 @@ onMounted(() => {
   >
     <div class="mx-auto flex max-w-6xl flex-col gap-4 p-4 pb-28 sm:p-6 sm:pb-28">
       <header class="flex items-center justify-between gap-4">
-        <h1 class="text-2xl font-semibold">Dragons of Mugloar</h1>
+        <h1 class="text-lg font-semibold text-primary sm:text-2xl">Dragons of Mugloar</h1>
         <RestartButton v-if="store.activeGame" />
       </header>
 
