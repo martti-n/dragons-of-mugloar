@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 import { sortLabels, useAdSorting } from '../composables/useAdSorting'
 import { useGameStore } from '../stores/game'
 import AdCard from './AdCard.vue'
@@ -8,6 +8,8 @@ const store = useGameStore()
 
 const headingId = useId()
 const { sortKey, sortedAds } = useAdSorting(() => store.ads)
+
+const emptyMessage = computed(() => (store.isBusy ? 'Loading missions…' : 'No missions right now.'))
 </script>
 
 <template>
@@ -26,7 +28,7 @@ const { sortKey, sortedAds } = useAdSorting(() => store.ads)
     </div>
 
     <p v-if="store.ads.length === 0" class="text-sm text-muted-foreground">
-      No missions right now.
+      {{ emptyMessage }}
     </p>
 
     <ul v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

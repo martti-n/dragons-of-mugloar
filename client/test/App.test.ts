@@ -207,6 +207,16 @@ describe('App', () => {
     expect(api.startGame).not.toHaveBeenCalled()
   })
 
+  it('shows a loading message while a saved game fetches its ads', async () => {
+    saveSnapshot({ game, shop: [] })
+    vi.mocked(api.getAds).mockReturnValue(new Promise(() => {}))
+
+    const wrapper = await mountApp()
+
+    expect(wrapper.text()).toContain('Loading missions…')
+    expect(wrapper.text()).not.toContain('No missions right now')
+  })
+
   it('says so when there are no ads', async () => {
     vi.mocked(api.getAds).mockResolvedValue([])
 
