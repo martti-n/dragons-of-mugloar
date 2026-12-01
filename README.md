@@ -4,8 +4,8 @@ A web app and a bot for both adventures on [dragonsofmugloar.com](https://dragon
 
 - **Visual adventure:** a Vue app where you start a game, pick ads to solve, buy items and track score,
   gold and lives, with help deciding which ad to take.
-- **Scripting adventure:** a command-line bot that plays on its own and passed 1000 points in 169 of 170
-  benchmark games.
+- **Scripting adventure:** a command-line bot that plays on its own and passed 1000 points in all 100 of
+  its latest benchmark games.
 
 ## Stack
 
@@ -33,7 +33,7 @@ Configuration is optional: copy `.env.example` to `.env` to change the port, the
 - **Start game**, then pick a mission (an ad in the game API) and press **Solve**. A success earns gold and
   score; a failure costs a life.
 - Each mission shows its difficulty label (coloured by risk), an estimated success chance and how many turns it
-  has left. Likely traps (an easy label with a high reward) get a red label and a warning. The mission with the
+  has left. Likely traps (recognised by their wording) get a red label and a warning. The mission with the
   best expected value is marked **Recommended** and pinned first. You can sort the rest by success chance,
   reward or expiry.
 - The **shop** (bag icon in the bottom bar) sells healing potions and items. Items raise your dragon's level.
@@ -47,6 +47,7 @@ npm run bot                        # one game, every turn logged
 npm run benchmark                  # 20 games: pass rate, score spread, success per label
 npm run benchmark -- --games 100   # up to 100 games
 npm run benchmark -- --no-items    # potions only
+npm run benchmark -- --life-penalty 150   # what a lost life costs when scoring ads (default 300)
 ```
 
 Each turn the bot, in order:
@@ -58,40 +59,35 @@ Each turn the bot, in order:
 It stops when the game is over. A game that ends with an unexpected error counts as 0 in the benchmark, so
 errors cannot inflate the pass rate.
 
-**Benchmark results** (four runs, items on):
-
-| Games | Reached 1000 | Min  | Median | Max  |
-| ----- | ------------ | ---- | ------ | ---- |
-| 20    | 20/20        | 1911 | 3850   | 4591 |
-| 30    | 30/30        | 1117 | 3532   | 5724 |
-| 20    | 20/20        | 1336 | 3364   | 5650 |
-| 100   | 99/100       | 976  | 3397   | 5454 |
-
-169 of 170 games passed 1000. The one miss ended at 976.
-
 ## How the bot chooses
 
-Before writing the strategy I measured the game: 20 games and 1385 solves, deliberately spread across all
-eleven difficulty labels. The findings shaped the evaluator:
+The bot solves the ad with the best expected value:
 
-- **Labels are honest, mostly.** Success rates range from 100% ("Sure thing") down to 4% ("Suicide mission").
-  "Impossible" never succeeded (0 of 238).
-- **High rewards on easy ads are a trap.** "Sure thing", "Piece of cake" and "Walk in the park" ads paying 135
-  gold or more failed every time (0 of 73), while the same labels below that are the safest ads in the game.
-  The evaluator rates them at 0%.
-- **A failure costs more than its reward.** Plain expected value (`reward × p`) would pick a 150-gold "Risky"
-  ad (about 57) over a 40-gold "Piece of cake" (about 39). Each ad is therefore scored as
-  `reward × p − 300 × (1 − p)`, where 300 is what a lost life costs. Losing the last life ends the game, and
-  no turn limit was seen, so playing safely and slowly is the better trade.
-- **Healing alone is strong.** Even the deliberately risky measurement run reached 1000 in 18 of 20 games
-  by buying a potion whenever it lost a life.
+```
+expectedValue = reward × p − lifePenalty × (1 − p)
+```
+
+`p` is the success rate measured for the ad's difficulty label, and `lifePenalty` is what a lost life costs
+(300 by default).
+
+- **Why a penalty.** Scoring by `reward × p` alone ignores that a failure costs a life, and losing the last one ends
+  the game. For example, a 150-gold "Risky" ad (38%) would beat a 40-gold "Piece of cake" (97%) by 57 to 39. With
+  the penalty they come to −129 and 30, so the safe ad wins. The default is a cautious choice, not a tuned optimum.
+- **Why traps get a rule of their own.** Some ads look easy and pay well, but have failed every time they were
+  tried. Their message says "super awesome", so the bot recognises them by that wording and rates them as certain
+  failures. Reward cannot tell them apart, because ordinary rewards grow during a game too.
+- **Why it heals first.** A potion costs 50 gold, while losing the last life ends the game.
+- **Why it buys the cheapest items.** While playing by hand I noticed that a 100-gold item raises the level by 1 and
+  a 300-gold item by 2, so the cheap ones give more levels for the same gold. They do cost more turns.
 
 Ties go to the ad that expires sooner. Labels the game might add later are treated as risky.
 
-The same evaluator serves the UI: the server adds the success chance, expected value and recommendation to
-every ad, so the advice the player sees is the logic the bot plays by.
+The numbers behind these rules are under [Measurements](#measurements).
 
-## How it works
+The same evaluator serves the UI: the server adds the success chance, expected value and recommendation to
+every ad, so by default the bot plays by the advice the player sees.
+
+## Architecture
 
 ```
 Vue app (client/)  ──/api──>  Fastify server (server/)  ──>  Dragons of Mugloar API
@@ -160,9 +156,34 @@ npm run typecheck
 
 Tests use recorded API responses and never call the live game API.
 
+## Measurements
+
+| Run                         | Games | Reached 1000 | Min  | Median              | Max  |
+| --------------------------- | ----- | ------------ | ---- | ------------------- | ---- |
+| Old trap rule, items        | 170   | 169          | 976  | 3364-3850 (per run) | 5724 |
+| New trap rule, items        | 50    | 50           | 3095 | 4234                | 5934 |
+| New trap rule, potions only | 50    | 50           | 1854 | 2965                | 3606 |
+
+One potions-only game hit an API timeout at 2938 points and is counted as passed; the benchmark command would score
+it 0. The old and new runs were played at different times, so the trap rule may not explain the whole difference.
+
+- **Finding the traps.** "Easy" ads are "Sure thing", "Piece of cake" and "Walk in the park". In my first
+  measurement (20 games, 1385 solves) every easy ad paying 135 gold or more failed (0 of 73), so I treated them all
+  as traps. Playing by hand showed that later in a game many such ads are ordinary ones whose rewards have grown,
+  and that the real traps share a wording. In the 50 new games with items, 858 of the 1560 ads the old rule would
+  have flagged (55%) were not traps. Over the 100 new games, "super awesome" ads failed 263 of 263 times, each with
+  the game's own trap message, which none of the other 6810 solves got.
+- **Success rates.** The evaluator's rates come from that first measurement, with easy labels measured on ads paying
+  under 135. The new games agree closely except for "Gamble" (55%, the evaluator uses 66%), "Walk in the park"
+  (86%, uses 91%) and "Quite likely" (78%, uses 71%). I left the rates alone, because in those games the bot chose
+  which ads to solve. Success rates showed no clear change with level.
+- **Games get harder.** There is no hard turn limit, but easy ads run out: with items, 89% of the ad lists had an
+  easy non-trap ad at turns 40-49, 10% at 60-69 and none from turn 70.
+
 ## Browser support
 
-Tested in Chrome and Firefox on desktop, and in Chrome and Safari on an iPhone.
+The layout is responsive, from phone to desktop. Tested in Chrome and Firefox on desktop, and in Chrome and Safari
+on an iPhone.
 
 ## Known limitations
 
@@ -170,18 +191,8 @@ Tested in Chrome and Firefox on desktop, and in Chrome and Safari on an iPhone.
   API has no endpoint to read a game's state.
 - **Stats can lag after a timed-out action.** If a solve or purchase times out, the game API may still have
   applied it. The stats then catch up with the next action's response.
-- **What level does is unknown.** Items raise the level, and the bot scores higher when it buys them
-  (a separate 20-game comparison: median 4077 with items, 2769 with potions only). Whether level changes the
-  success rates was not measured, so the success chance shown on an ad ignores it.
+- **What level does is unproven.** The bot scores higher when it buys items, but the success chance shown on an ad
+  ignores level, since success rates showed no clear change with it.
 - **The second encryption type is unconfirmed.** Base64 ads are verified. The second type is assumed to be
   ROT13 from one observed label; it is rare and has not been confirmed by a solve.
 - **No production setup.** The app runs only on the Vite dev server, which forwards `/api` to Fastify.
-
-## Next steps for production
-
-- Serve the built client from Fastify (or a reverse proxy) and add a production start script.
-- Persist game sessions on the server, so games survive across devices and the UI can give advice that depends
-  on lives and gold, such as when to buy.
-- Generate the client's API types from an OpenAPI spec built from the existing Zod route schemas.
-- Rate limiting, health checks, structured log shipping and error tracking on the server.
-- End-to-end tests across browsers in CI.
