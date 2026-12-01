@@ -48,14 +48,14 @@ export function successRate(ad: Ad) {
   return SUCCESS_RATES[ad.probability] ?? RISKY_RATE
 }
 
-export function evaluateAds(ads: Ad[]): EvaluatedAd[] {
+export function evaluateAds(ads: Ad[], lifePenalty = LIFE_PENALTY): EvaluatedAd[] {
   const evaluated = ads.map((ad) => {
     const p = successRate(ad)
 
     return {
       ...ad,
       successRate: p,
-      expectedValue: ad.reward * p - LIFE_PENALTY * (1 - p),
+      expectedValue: ad.reward * p - lifePenalty * (1 - p),
       recommended: false,
       trap: isTrap(ad),
     }

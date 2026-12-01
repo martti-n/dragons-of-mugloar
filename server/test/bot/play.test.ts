@@ -41,6 +41,25 @@ describe('playGame', () => {
     expect(api.solveAd).toHaveBeenCalledWith('g1', 'safe')
   })
 
+  it('passes the life penalty on to the choice of ad', async () => {
+    const play = async (lifePenalty?: number) => {
+      const api = fakeApi({ lives: 1, gold: 0 })
+
+      api.getAds.mockResolvedValue([
+        { ...ads[0], adId: 'gamble', reward: 100, probability: 'Gamble' },
+        { ...ads[1], adId: 'sure', reward: 10, probability: 'Sure thing' },
+      ])
+
+      api.solveAd.mockResolvedValueOnce(solveResult({}))
+      await playGame(api, { buyItems: false, lifePenalty })
+
+      return api.solveAd
+    }
+
+    expect(await play()).toHaveBeenCalledWith('g1', 'sure')
+    expect(await play(0)).toHaveBeenCalledWith('g1', 'gamble')
+  })
+
   it('buys a potion before the next solve when a life is lost', async () => {
     const api = fakeApi({ lives: 3, gold: 50 })
 

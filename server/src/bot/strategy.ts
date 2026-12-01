@@ -10,8 +10,8 @@ export interface BotState {
   gold: number
 }
 
-export function chooseAd(ads: Ad[]) {
-  const evaluated = evaluateAds(ads)
+export function chooseAd(ads: Ad[], lifePenalty?: number) {
+  const evaluated = evaluateAds(ads, lifePenalty)
 
   return evaluated.find((ad) => ad.recommended) ?? evaluated[0]
 }

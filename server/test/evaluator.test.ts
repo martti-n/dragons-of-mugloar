@@ -81,6 +81,15 @@ describe('evaluateAds', () => {
     expect(evaluated?.expectedValue).toBeCloseTo(100 * p - LIFE_PENALTY * (1 - p))
   })
 
+  it('takes a lower life penalty, which makes a riskier ad the best one', () => {
+    const ads = [ad('Gamble', 100), ad('Sure thing', 10)]
+    const best = (lifePenalty?: number) =>
+      evaluateAds(ads, lifePenalty).find((a) => a.recommended)?.probability
+
+    expect(best()).toBe('Sure thing')
+    expect(best(0)).toBe('Gamble')
+  })
+
   it('keeps the original order', () => {
     const ads = [ad('Risky', 10), ad('Sure thing', 50), ad('Gamble', 30)]
 
