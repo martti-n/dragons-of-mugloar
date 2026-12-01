@@ -14,7 +14,7 @@ const headingId = useId()
   <section :aria-labelledby="headingId" class="flex flex-col gap-3 p-4">
     <h2 :id="headingId" class="text-lg font-semibold">Shop</h2>
     <p class="text-sm text-muted-foreground">
-      Items raise your dragon's level, which helps with harder ads. A healing potion restores a
+      Items raise your dragon's level, which helps with harder missions. A healing potion restores a
       life.
     </p>
 
@@ -25,7 +25,7 @@ const headingId = useId()
         class="flex items-center justify-between gap-3 py-2"
       >
         <span class="text-sm">{{ item.name }}</span>
-        <span class="flex items-center gap-3">
+        <span class="flex shrink-0 items-center gap-3">
           <span class="text-sm text-muted-foreground tabular-nums">{{ item.cost }} gold</span>
           <BaseButton
             variant="outline"
