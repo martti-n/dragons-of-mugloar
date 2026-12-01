@@ -42,7 +42,9 @@ export const useGameStore = defineStore('game', () => {
   }
 
   async function run(task: () => Promise<void>) {
-    if (isBusy.value) return
+    if (isBusy.value) {
+      return
+    }
 
     isBusy.value = true
     error.value = null
@@ -85,7 +87,9 @@ export const useGameStore = defineStore('game', () => {
   }
 
   async function loadAds() {
-    if (!game.value) return
+    if (!game.value) {
+      return
+    }
 
     ads.value = await api.getAds(game.value.gameId)
   }
@@ -95,7 +99,9 @@ export const useGameStore = defineStore('game', () => {
     const current = game.value
 
     /** Also checked in `run`, but here so a second click cannot replace the first `pending`. */
-    if (isBusy.value || status.value !== 'playing' || !current) return
+    if (isBusy.value || status.value !== 'playing' || !current) {
+      return
+    }
 
     lastResult.value = null
     pending.value = pendingAction
@@ -128,7 +134,9 @@ export const useGameStore = defineStore('game', () => {
   async function restore() {
     const snapshot = loadSnapshot()
 
-    if (!snapshot) return
+    if (!snapshot) {
+      return
+    }
 
     game.value = snapshot.game
     shop.value = snapshot.shop

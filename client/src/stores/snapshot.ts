@@ -18,7 +18,9 @@ export function clearSnapshot() {
 export function loadSnapshot(): Snapshot | null {
   const stored = sessionStorage.getItem(STORAGE_KEY)
 
-  if (stored === null) return null
+  if (stored === null) {
+    return null
+  }
 
   try {
     return JSON.parse(stored) as Snapshot

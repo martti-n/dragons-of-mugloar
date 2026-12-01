@@ -13,7 +13,9 @@ watch(
   (next) => {
     visible.value = next !== null
 
-    if (!next) return
+    if (!next) {
+      return
+    }
 
     const timer = setTimeout(() => (visible.value = false), TOAST_VISIBLE_MS)
 

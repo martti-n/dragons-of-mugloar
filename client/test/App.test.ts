@@ -57,7 +57,9 @@ async function mountApp() {
 const clickButton = async (wrapper: VueWrapper, text: string) => {
   const button = wrapper.findAll('button').find((b) => b.text() === text)
 
-  if (!button) throw new Error(`No button "${text}"`)
+  if (!button) {
+    throw new Error(`No button "${text}"`)
+  }
 
   await button.trigger('click')
   await flushPromises()

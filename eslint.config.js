@@ -34,6 +34,7 @@ export default defineConfig(
     plugins: { '@stylistic': stylistic },
     rules: {
       eqeqeq: ['error', 'always'],
+      curly: ['error', 'all'],
       '@stylistic/padding-line-between-statements': [
         'error',
         { blankLine: 'always', prev: '*', next: ['block-like', 'return'] },

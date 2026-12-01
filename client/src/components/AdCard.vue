@@ -27,8 +27,13 @@ const trapWarning = computed(() => {
 })
 
 const riskTone = computed(() => {
-  if (ad.successRate >= 0.85) return 'success'
-  if (ad.successRate >= 0.5) return 'warning'
+  if (ad.successRate >= 0.85) {
+    return 'success'
+  }
+
+  if (ad.successRate >= 0.5) {
+    return 'warning'
+  }
 
   return 'danger'
 })
