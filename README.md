@@ -4,16 +4,16 @@ A web app and a bot for both adventures on [dragonsofmugloar.com](https://dragon
 
 - **Visual adventure:** a Vue app where you start a game, pick ads to solve, buy items and track score,
   gold and lives, with help deciding which ad to take.
-- **Scripting adventure:** a command-line bot that plays on its own and reliably passes 1000 points.
-
-<!-- TODO: screenshot or GIF -->
+- **Scripting adventure:** a command-line bot that plays on its own and passed 1000 points in 169 of 170
+  benchmark games.
 
 ## Stack
 
-Client: Vue 3, Pinia, Tailwind CSS
-Server: Node, Fastify, Zod
-Testing: Vitest
-Node 22, TypeScript, npm workspaces.
+- **Client:** Vue 3, Pinia, Tailwind CSS
+- **Server:** Node 22, Fastify, Zod
+- **Tests:** Vitest, Vue Test Utils
+
+TypeScript throughout, in one npm workspace.
 
 ## Quick start
 
@@ -24,19 +24,20 @@ npm install   # installs the client and the server (npm workspaces)
 npm run dev   # starts both: the Vue client on :5173, the Fastify server on :3000
 ```
 
-Open http://localhost:5173. The Vue client forwards `/api` requests to the Fastify server.
+Open http://localhost:5173. Vite forwards `/api` requests to the Fastify server.
 
 Configuration is optional: copy `.env.example` to `.env` to change the port, the game API URL or the timeout.
 
 ## Playing
 
-- **Start game**, then pick an ad and press **Solve**. A success earns gold and score; a failure costs a life.
-- Each ad shows its difficulty label (coloured by risk), an estimated success chance and how many turns it has left.
-  Likely traps (an easy label with a high reward) get a red label and a warning.
-  The ad with the best expected value is marked **Recommended** and pinned first. You can sort the rest by
-  success chance, reward or expiry.
+- **Start game**, then pick a mission (an ad in the game API) and press **Solve**. A success earns gold and
+  score; a failure costs a life.
+- Each mission shows its difficulty label (coloured by risk), an estimated success chance and how many turns it
+  has left. Likely traps (an easy label with a high reward) get a red label and a warning. The mission with the
+  best expected value is marked **Recommended** and pinned first. You can sort the rest by success chance,
+  reward or expiry.
 - The **shop** (bag icon in the bottom bar) sells healing potions and items. Items raise your dragon's level.
-- Every action spends a turn, and ads expire as turns pass, so the list refreshes after each one.
+- Every action spends a turn, and missions expire as turns pass, so the list refreshes after each one.
 - A page refresh keeps your game. Restart asks before throwing away a game in progress.
 
 ## The bot
@@ -57,15 +58,16 @@ Each turn the bot, in order:
 It stops when the game is over. A game that ends with an unexpected error counts as 0 in the benchmark, so
 errors cannot inflate the pass rate.
 
-**Benchmark results** (three runs, items on):
+**Benchmark results** (four runs, items on):
 
-| Run      | Reached 1000 | Min  | Median | Max  |
-| -------- | ------------ | ---- | ------ | ---- |
-| 20 games | 20/20        | 1911 | 3850   | 4591 |
-| 30 games | 30/30        | 1117 | 3532   | 5724 |
-| 20 games | 20/20        | 1336 | 3364   | 5650 |
+| Games | Reached 1000 | Min  | Median | Max  |
+| ----- | ------------ | ---- | ------ | ---- |
+| 20    | 20/20        | 1911 | 3850   | 4591 |
+| 30    | 30/30        | 1117 | 3532   | 5724 |
+| 20    | 20/20        | 1336 | 3364   | 5650 |
+| 100   | 99/100       | 976  | 3397   | 5454 |
 
-All 70 games passed 1000, the lowest with 1117 points.
+169 of 170 games passed 1000. The one miss ended at 976.
 
 ## How the bot chooses
 
@@ -101,6 +103,7 @@ Vue app (client/)  ──/api──>  Fastify server (server/)  ──>  Dragons
 
 ```
 client/src/
+  main.css      design tokens (colours, radii, shadows) and base styles
   api/          client for our own endpoints, with its response types
   stores/       Pinia game store and the session snapshot
   composables/  ad sorting
@@ -128,6 +131,11 @@ server/src/
 - **One store, one game phase.** The Pinia store holds `status` (`idle`, `playing`, `gameOver`), a separate
   `isBusy` flag and an `error`. The screen follows the phase only, so a running request never flashes another
   screen, and every action is disabled while one is in flight.
+- **Design tokens in one file.** `main.css` defines the colours, radii and shadows as roles (`bg-primary`,
+  `text-muted-foreground`, `rounded-card`) on top of Tailwind's palette. Components use only these roles,
+  never raw palette colours or hex values, so a retheme is a change in one block. Six generic components in
+  `components/ui/` (button, card, dialog, drawer, pill, stat) take only props and emits; game-aware components
+  build on them and read the store.
 - **Zod at both boundaries.** Route inputs are checked strictly: IDs must match `^[A-Za-z0-9]{1,32}$` because
   they end up in upstream URL paths. Game API responses are checked only for the fields the code uses, so a new
   upstream field does not break a running game.
@@ -154,19 +162,20 @@ Tests use recorded API responses and never call the live game API.
 
 ## Browser support
 
-<!-- TODO: list only the browsers actually tested -->
+Tested in Chrome and Firefox on desktop, and in Chrome and Safari on an iPhone.
 
 ## Known limitations
 
 - **A game lives in one browser tab.** A refresh restores it, but another tab or device cannot, because the game
   API has no endpoint to read a game's state.
-- **Stats can lag after a failed action.** If a solve or purchase times out, the game API may still have
+- **Stats can lag after a timed-out action.** If a solve or purchase times out, the game API may still have
   applied it. The stats then catch up with the next action's response.
-- **Encrypted ads:** base64 ads are verified. The second encryption type is assumed to be ROT13 from one
-  observed label; it is rare and has not been confirmed by a solve.
-- **No production setup.** The app is served only by the Vite dev server, which also forwards `/api` to
-  Fastify. Production would need something to serve the built client on the same origin as `/api`, such as
-  Fastify itself or a reverse proxy.
+- **What level does is unknown.** Items raise the level, and the bot scores higher when it buys them
+  (a separate 20-game comparison: median 4077 with items, 2769 with potions only). Whether level changes the
+  success rates was not measured, so the success chance shown on an ad ignores it.
+- **The second encryption type is unconfirmed.** Base64 ads are verified. The second type is assumed to be
+  ROT13 from one observed label; it is rare and has not been confirmed by a solve.
+- **No production setup.** The app runs only on the Vite dev server, which forwards `/api` to Fastify.
 
 ## Next steps for production
 
