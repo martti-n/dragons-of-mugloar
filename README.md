@@ -5,7 +5,7 @@ A web app and a bot for both adventures on [dragonsofmugloar.com](https://dragon
 - **Visual adventure:** a Vue app where you start a game, pick ads to solve, buy items and track score,
   gold and lives, with help deciding which ad to take.
 - **Scripting adventure:** a command-line bot that plays on its own and passed 1000 points in all 100 of
-  its latest benchmark games.
+  its latest games with the default strategy.
 
 ## Stack
 
@@ -17,7 +17,7 @@ TypeScript throughout, in one npm workspace.
 
 ## Quick start
 
-Requires Node 22.9 or later (see `.nvmrc`). Run both commands in the project root:
+Requires Node 22.13 or later (see `.nvmrc`). Run both commands in the project root:
 
 ```sh
 npm install   # installs the client and the server (npm workspaces)
