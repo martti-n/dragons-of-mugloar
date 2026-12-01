@@ -11,13 +11,12 @@ const { ad } = defineProps<{ ad: Ad }>()
 const store = useGameStore()
 
 const trapWarnings = [
+  '"Super awesome"? Your dragon has heard that one before.',
+  'Nobody honest calls it "super awesome".',
+  'Your dragon has learned to fear the words "super awesome".',
+  'Awesome, maybe. Super awesome? Smells like a trap.',
+  'Your dragon read this twice and growled both times.',
   'Sounds too good to be true? It probably is.',
-  'Easy job, huge reward. Your dragon smells a trap.',
-  'Nobody pays this much for an easy job.',
-  "Big gold, no risk? Even your dragon isn't buying it.",
-  'That much gold for a stroll? Someone wants your dragon gone.',
-  'The easy ones with big rewards never come back.',
-  'If it were that easy, someone else would have taken it.',
 ]
 
 const trapWarning = computed(() => {
