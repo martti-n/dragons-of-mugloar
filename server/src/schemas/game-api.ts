@@ -33,6 +33,11 @@ export const shopItemSchema = z.object({
   cost: z.number(),
 })
 
+export const itemEffectSchema = z.object({
+  type: z.enum(['lives', 'levels']),
+  amount: z.number(),
+})
+
 export const buyResultSchema = z.object({
   shoppingSuccess: z.boolean(),
   gold: z.number(),
@@ -52,5 +57,6 @@ export type RawAd = z.infer<typeof rawAdSchema>
 export type Ad = Omit<RawAd, 'encrypted'>
 export type SolveResult = z.infer<typeof solveResultSchema>
 export type ShopItem = z.infer<typeof shopItemSchema>
+export type ItemEffect = z.infer<typeof itemEffectSchema>
 export type BuyResult = z.infer<typeof buyResultSchema>
 export type Reputation = z.infer<typeof reputationSchema>

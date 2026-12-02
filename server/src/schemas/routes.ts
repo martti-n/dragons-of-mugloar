@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   buyResultSchema,
   gameSchema,
+  itemEffectSchema,
   rawAdSchema,
   reputationSchema,
   shopItemSchema,
@@ -35,7 +36,10 @@ export const getAdsSchema = {
 
 export const getShopSchema = {
   params: gameParamsSchema,
-  response: { 200: z.array(shopItemSchema), ...errorResponses },
+  response: {
+    200: z.array(shopItemSchema.extend({ effect: itemEffectSchema.nullable() })),
+    ...errorResponses,
+  },
 }
 
 export const solveAdSchema = {
