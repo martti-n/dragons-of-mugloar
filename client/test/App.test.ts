@@ -310,7 +310,7 @@ describe('App', () => {
 
       const buyButton = wrapper.get('[aria-label="Buy Claw Sharpening"]')
 
-      expect(buyButton.element.closest('li')?.textContent).toContain('100 gold')
+      expect(buyButton.element.closest('section')?.textContent).toContain('100 gold')
 
       await buyButton.trigger('click')
       await flushPromises()

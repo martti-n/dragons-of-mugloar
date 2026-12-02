@@ -1,43 +1,64 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
+import type { ShopItem } from '../api/types'
 import { useGameStore } from '../stores/game'
-import BaseButton from './ui/BaseButton.vue'
+import ShopPanelItem from './ShopPanelItem.vue'
 
 const store = useGameStore()
 
 const gold = computed(() => store.activeGame?.gold ?? 0)
 
 const headingId = useId()
+
+const GROUPS = [
+  { key: 'lives-1', label: 'Heal · +1 life' },
+  { key: 'levels-1', label: '+1 level' },
+  { key: 'levels-2', label: '+2 levels' },
+  { key: 'other', label: 'Other' },
+]
+
+const groupKey = ({ effect }: ShopItem) => {
+  const key = effect ? `${effect.type}-${effect.amount}` : 'other'
+
+  return GROUPS.some((group) => group.key === key) ? key : 'other'
+}
+
+const groups = computed(() =>
+  GROUPS.map((group) => {
+    const items = store.shop.filter((item) => groupKey(item) === group.key)
+    const cost = items[0]?.cost ?? 0
+
+    return { ...group, items, cost, affordable: items.some((item) => item.cost <= gold.value) }
+  }).filter((group) => group.items.length > 0),
+)
 </script>
 
 <template>
-  <section :aria-labelledby="headingId" class="flex flex-col gap-3 p-4">
+  <section :aria-labelledby="headingId" class="flex flex-col gap-4 p-4">
     <h2 :id="headingId" class="text-lg font-semibold">Shop</h2>
-    <p class="text-sm text-muted-foreground">
-      Items raise your dragon's level. A healing potion restores a life.
-    </p>
 
-    <ul class="divide-y divide-border">
-      <li
-        v-for="item in store.shop"
-        :key="item.id"
-        class="flex items-center justify-between gap-3 py-2"
+    <section v-for="group in groups" :key="group.key" class="flex flex-col">
+      <div
+        class="flex items-baseline justify-between gap-3 text-xs font-medium tracking-wide text-muted-foreground uppercase"
       >
-        <span class="text-sm">{{ item.name }}</span>
-        <span class="flex shrink-0 items-center gap-3">
-          <span class="text-sm text-muted-foreground tabular-nums">{{ item.cost }} gold</span>
-          <BaseButton
-            variant="outline"
-            :aria-label="`Buy ${item.name}`"
-            :disabled="store.isBusy || item.cost > gold"
-            :loading="store.isPending('buy', item.id)"
-            loading-label="Buying…"
-            @click="store.buy(item.id)"
-          >
-            Buy
-          </BaseButton>
+        <h3>{{ group.label }}</h3>
+        <span
+          v-if="group.key !== 'other'"
+          class="tabular-nums"
+          :class="{ 'text-danger': !group.affordable }"
+        >
+          {{ group.cost }} gold
         </span>
-      </li>
-    </ul>
+      </div>
+
+      <ul class="divide-y divide-border">
+        <ShopPanelItem
+          v-for="item in group.items"
+          :key="item.id"
+          :item
+          :show-cost="group.key === 'other'"
+        />
+      </ul>
+    </section>
   </section>
 </template>
