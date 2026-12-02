@@ -13,6 +13,7 @@ const ad = (adId: string, fields: Partial<Ad>): Ad => ({
   expectedValue: 0,
   recommended: false,
   trap: false,
+  reputation: null,
   ...fields,
 })
 

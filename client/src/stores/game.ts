@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { api, ApiError } from '../api/client'
-import type { Ad, Game, ShopItem } from '../api/types'
+import type { Ad, Game, Reputation, ShopItem } from '../api/types'
+import { addReputation, STARTING_REPUTATION } from '../lib/reputation'
 import { clearSnapshot, loadSnapshot, saveSnapshot } from './snapshot'
 
 type Status = 'idle' | 'playing' | 'gameOver'
@@ -14,7 +15,7 @@ export interface ActionResult {
 }
 
 interface PendingAction {
-  action: 'solve' | 'buy'
+  action: 'solve' | 'buy' | 'reputation'
   id: string
 }
 
@@ -24,6 +25,8 @@ export const useGameStore = defineStore('game', () => {
   const game = ref<Game | null>(null)
   const ads = ref<Ad[]>([])
   const shop = ref<ShopItem[]>([])
+  const reputation = ref<Reputation>(STARTING_REPUTATION)
+  const reputationCheckedTurn = ref<number | null>(null)
   const lastResult = ref<ActionResult | null>(null)
   const pending = ref<PendingAction | null>(null)
   const isBusy = ref(false)
@@ -39,6 +42,8 @@ export const useGameStore = defineStore('game', () => {
     ads.value = []
     shop.value = []
     lastResult.value = null
+    reputation.value = STARTING_REPUTATION
+    reputationCheckedTurn.value = null
   }
 
   async function run(task: () => Promise<void>) {
@@ -59,7 +64,12 @@ export const useGameStore = defineStore('game', () => {
     }
 
     if (status.value === 'playing' && game.value) {
-      saveSnapshot({ game: game.value, shop: shop.value })
+      saveSnapshot({
+        game: game.value,
+        shop: shop.value,
+        reputation: reputation.value,
+        reputationCheckedTurn: reputationCheckedTurn.value,
+      })
     }
   }
 
@@ -127,6 +137,8 @@ export const useGameStore = defineStore('game', () => {
       shop.value = newShop
       ads.value = newAds
       lastResult.value = null
+      reputation.value = STARTING_REPUTATION
+      reputationCheckedTurn.value = null
       status.value = 'playing'
     })
   }
@@ -140,16 +152,24 @@ export const useGameStore = defineStore('game', () => {
 
     game.value = snapshot.game
     shop.value = snapshot.shop
+    reputation.value = snapshot.reputation
+    reputationCheckedTurn.value = snapshot.reputationCheckedTurn
     status.value = 'playing'
     await run(loadAds)
   }
 
   async function solve(adId: string) {
+    const effect = ads.value.find((ad) => ad.adId === adId)?.reputation
+
     await act({ action: 'solve', id: adId }, async (current) => {
       const { success, message, lives, gold, score, turn } = await api.solveAd(current.gameId, adId)
 
       game.value = { ...current, lives, gold, score, turn }
       lastResult.value = { success, message }
+
+      if (success && effect) {
+        reputation.value = addReputation(reputation.value, effect)
+      }
     })
   }
 
@@ -170,6 +190,18 @@ export const useGameStore = defineStore('game', () => {
     })
   }
 
+  /** The answer has no turn number, but checking spends one. */
+  async function checkReputation() {
+    await act({ action: 'reputation', id: 'reputation' }, async (current) => {
+      const checked = await api.checkReputation(current.gameId)
+      const turn = current.turn + 1
+
+      game.value = { ...current, turn }
+      reputation.value = checked
+      reputationCheckedTurn.value = turn
+    })
+  }
+
   async function reload() {
     await run(loadAds)
   }
@@ -184,6 +216,8 @@ export const useGameStore = defineStore('game', () => {
     game,
     ads,
     shop,
+    reputation,
+    reputationCheckedTurn,
     lastResult,
     pending,
     isBusy,
@@ -193,6 +227,7 @@ export const useGameStore = defineStore('game', () => {
     restore,
     solve,
     buy,
+    checkReputation,
     reload,
     dismissError,
   }

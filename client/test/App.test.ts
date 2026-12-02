@@ -5,6 +5,7 @@ import { api, ApiError } from '../src/api/client'
 import type { Ad, Game } from '../src/api/types'
 import { saveSnapshot } from '../src/stores/snapshot'
 import App from '../src/App.vue'
+import { STARTING_REPUTATION } from '../src/lib/reputation'
 
 vi.mock('../src/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/api/client')>()),
@@ -27,6 +28,7 @@ const ad: Ad = {
   expectedValue: 31.7,
   recommended: true,
   trap: false,
+  reputation: null,
 }
 
 function stubScreen(large: boolean) {
@@ -85,7 +87,10 @@ describe('App', () => {
     vi.resetAllMocks()
     vi.mocked(api.startGame).mockResolvedValue(game)
 
-    vi.mocked(api.getShop).mockResolvedValue([{ id: 'hpot', name: 'Healing potion', cost: 50 }])
+    vi.mocked(api.getShop).mockResolvedValue([
+      { id: 'hpot', name: 'Healing potion', cost: 50, effect: { type: 'lives', amount: 1 } },
+    ])
+
     vi.mocked(api.getAds).mockResolvedValue([ad])
   })
 
@@ -108,7 +113,12 @@ describe('App', () => {
     })
 
     it('resumes a saved game after a page reload', async () => {
-      saveSnapshot({ game: { ...game, score: 300 }, shop: [] })
+      saveSnapshot({
+        game: { ...game, score: 300 },
+        shop: [],
+        reputation: STARTING_REPUTATION,
+        reputationCheckedTurn: null,
+      })
 
       const wrapper = await mountApp()
 
@@ -118,7 +128,7 @@ describe('App', () => {
     })
 
     it('shows a loading message while a saved game fetches its ads', async () => {
-      saveSnapshot({ game, shop: [] })
+      saveSnapshot({ game, shop: [], reputation: STARTING_REPUTATION, reputationCheckedTurn: null })
       vi.mocked(api.getAds).mockReturnValue(new Promise(() => {}))
 
       const wrapper = await mountApp()
@@ -282,8 +292,8 @@ describe('App', () => {
       vi.mocked(api.startGame).mockResolvedValue({ ...game, gold: 120 })
 
       vi.mocked(api.getShop).mockResolvedValue([
-        { id: 'hpot', name: 'Healing potion', cost: 50 },
-        { id: 'cs', name: 'Claw Sharpening', cost: 100 },
+        { id: 'hpot', name: 'Healing potion', cost: 50, effect: { type: 'lives', amount: 1 } },
+        { id: 'cs', name: 'Claw Sharpening', cost: 100, effect: { type: 'levels', amount: 1 } },
       ])
 
       vi.mocked(api.buyItem).mockResolvedValue({

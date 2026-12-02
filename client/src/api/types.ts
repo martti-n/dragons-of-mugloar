@@ -17,12 +17,25 @@ export interface Ad {
   expectedValue: number
   recommended: boolean
   trap: boolean
+  reputation: Reputation | null
+}
+
+export interface Reputation {
+  people: number
+  state: number
+  underworld: number
+}
+
+export interface ItemEffect {
+  type: 'lives' | 'levels'
+  amount: number
 }
 
 export interface ShopItem {
   id: string
   name: string
   cost: number
+  effect: ItemEffect | null
 }
 
 export interface SolveResult {

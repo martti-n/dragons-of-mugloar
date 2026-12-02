@@ -59,6 +59,18 @@ describe('api client', () => {
     ])
   })
 
+  it('checks the reputation with a POST', async () => {
+    const reputation = { people: 4.3, state: -8, underworld: 0 }
+    const fetchMock = mockFetch(() => json(reputation))
+
+    await expect(api.checkReputation('g/1')).resolves.toEqual(reputation)
+
+    const [url, init] = fetchMock.mock.calls[0]!
+
+    expect(url).toBe('/api/games/g%2F1/reputation')
+    expect(init?.method).toBe('POST')
+  })
+
   it('throws an ApiError with the server code and message', async () => {
     mockFetch(() => json({ code: 'GAME_OVER', message: 'Game over' }, 410))
 

@@ -9,7 +9,9 @@ import {
 
 const snapshot: Snapshot = {
   game: { gameId: 'g1', lives: 3, gold: 40, level: 1, score: 120, turn: 4 },
-  shop: [{ id: 'hpot', name: 'Healing potion', cost: 50 }],
+  shop: [{ id: 'hpot', name: 'Healing potion', cost: 50, effect: { type: 'lives', amount: 1 } }],
+  reputation: { people: 1, state: -2, underworld: 0 },
+  reputationCheckedTurn: null,
 }
 
 describe('snapshot', () => {

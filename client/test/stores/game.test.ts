@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../../src/api/client'
 import type { Ad, Game, ShopItem } from '../../src/api/types'
+import { STARTING_REPUTATION } from '../../src/lib/reputation'
 import { loadSnapshot, saveSnapshot, STORAGE_KEY } from '../../src/stores/snapshot'
 import { useGameStore } from '../../src/stores/game'
 
@@ -13,11 +14,14 @@ vi.mock('../../src/api/client', async (importOriginal) => ({
     getShop: vi.fn(),
     solveAd: vi.fn(),
     buyItem: vi.fn(),
+    checkReputation: vi.fn(),
   },
 }))
 
 const game: Game = { gameId: 'g1', lives: 3, gold: 0, level: 0, score: 0, turn: 0 }
-const shop: ShopItem[] = [{ id: 'hpot', name: 'Healing potion', cost: 50 }]
+const shop: ShopItem[] = [
+  { id: 'hpot', name: 'Healing potion', cost: 50, effect: { type: 'lives', amount: 1 } },
+]
 
 const ad = (adId: string): Ad => ({
   adId,
@@ -29,6 +33,7 @@ const ad = (adId: string): Ad => ({
   expectedValue: 10,
   recommended: false,
   trap: false,
+  reputation: null,
 })
 
 const solved = { success: true, lives: 3, gold: 20, score: 20, turn: 1, message: 'Done' }
@@ -71,7 +76,12 @@ describe('game store', () => {
     expect(store.activeGame).toEqual(game)
     expect(store.shop).toEqual(shop)
     expect(store.ads).toEqual([ad('a1')])
-    expect(loadSnapshot()).toEqual({ game, shop })
+    expect(loadSnapshot()).toEqual({
+      game,
+      shop,
+      reputation: STARTING_REPUTATION,
+      reputationCheckedTurn: null,
+    })
   })
 
   it('merges a solve result into the game and refetches ads', async () => {
@@ -204,7 +214,13 @@ describe('game store', () => {
   })
 
   it('restores a saved game and refetches its ads', async () => {
-    saveSnapshot({ game: { ...game, score: 300 }, shop })
+    saveSnapshot({
+      game: { ...game, score: 300 },
+      shop,
+      reputation: STARTING_REPUTATION,
+      reputationCheckedTurn: null,
+    })
+
     const store = useGameStore()
 
     await store.restore()
@@ -226,7 +242,7 @@ describe('game store', () => {
   })
 
   it('returns to the start screen when the restored game no longer exists', async () => {
-    saveSnapshot({ game, shop })
+    saveSnapshot({ game, shop, reputation: STARTING_REPUTATION, reputationCheckedTurn: null })
     vi.mocked(api.getAds).mockRejectedValue(new ApiError('GAME_NOT_FOUND', 'Game not found'))
     const store = useGameStore()
 
@@ -333,7 +349,7 @@ describe('game store', () => {
   })
 
   it('keeps a restored game playing when its ads fail to load', async () => {
-    saveSnapshot({ game, shop })
+    saveSnapshot({ game, shop, reputation: STARTING_REPUTATION, reputationCheckedTurn: null })
     vi.mocked(api.getAds).mockRejectedValue(new ApiError('UPSTREAM_TIMEOUT', 'Timed out'))
     const store = useGameStore()
 
@@ -341,5 +357,115 @@ describe('game store', () => {
 
     expect(store.status).toBe('playing')
     expect(store.error).toBe('Timed out')
+  })
+
+  describe('reputation', () => {
+    const steal = { people: 1, state: -2, underworld: 0 }
+    const checked = { people: 4.3, state: -8, underworld: 0 }
+
+    async function storeWithStealAd() {
+      const store = await startedStore()
+
+      store.ads = [{ ...ad('a1'), reputation: steal }]
+
+      return store
+    }
+
+    it("adds the solved ad's effect after a success", async () => {
+      const store = await storeWithStealAd()
+
+      vi.mocked(api.solveAd).mockResolvedValue(solved)
+      await store.solve('a1')
+
+      expect(store.reputation).toEqual(steal)
+      expect(loadSnapshot()?.reputation).toEqual(steal)
+    })
+
+    it('does not change reputation after a failure', async () => {
+      const store = await storeWithStealAd()
+
+      vi.mocked(api.solveAd).mockResolvedValue({ ...solved, success: false })
+      await store.solve('a1')
+
+      expect(store.reputation).toEqual(STARTING_REPUTATION)
+    })
+
+    it('adds nothing when the solved ad has left the list', async () => {
+      const store = await storeWithStealAd()
+
+      vi.mocked(api.solveAd).mockResolvedValue(solved)
+      await store.solve('gone')
+
+      expect(store.error).toBeNull()
+      expect(store.reputation).toEqual(STARTING_REPUTATION)
+    })
+
+    it('replaces the estimate with the checked values and spends a turn', async () => {
+      vi.mocked(api.startGame).mockResolvedValue({ ...game, turn: 5 })
+      const store = await storeWithStealAd()
+
+      vi.mocked(api.checkReputation).mockResolvedValue(checked)
+      await store.checkReputation()
+
+      expect(api.checkReputation).toHaveBeenCalledWith('g1')
+      expect(store.reputation).toEqual(checked)
+      expect(store.reputationCheckedTurn).toBe(6)
+      expect(store.activeGame?.turn).toBe(6)
+      expect(api.getAds).toHaveBeenCalledTimes(1)
+      expect(loadSnapshot()).toMatchObject({ reputation: checked, reputationCheckedTurn: 6 })
+    })
+
+    it('marks the check as pending while it runs', async () => {
+      const store = await storeWithStealAd()
+      const answer = deferred<typeof checked>()
+
+      vi.mocked(api.checkReputation).mockReturnValue(answer.promise)
+      const checking = store.checkReputation()
+
+      expect(store.isPending('reputation', 'reputation')).toBe(true)
+
+      answer.resolve(checked)
+      await checking
+
+      expect(store.isPending('reputation', 'reputation')).toBe(false)
+    })
+
+    it('keeps the estimate when the check fails', async () => {
+      const store = await storeWithStealAd()
+
+      vi.mocked(api.checkReputation).mockRejectedValue(
+        new ApiError('UPSTREAM_TIMEOUT', 'The game did not answer'),
+      )
+
+      await store.checkReputation()
+
+      expect(store.reputation).toEqual(STARTING_REPUTATION)
+      expect(store.reputationCheckedTurn).toBeNull()
+      expect(store.error).toBe('The game did not answer')
+      expect(api.getAds).toHaveBeenCalledTimes(1)
+    })
+
+    it('resets on a new game', async () => {
+      const store = await storeWithStealAd()
+
+      vi.mocked(api.solveAd).mockResolvedValue(solved)
+      await store.solve('a1')
+      vi.mocked(api.startGame).mockResolvedValue({ ...game, gameId: 'g2' })
+      vi.mocked(api.getShop).mockResolvedValue(shop)
+      await store.start()
+
+      expect(store.reputation).toEqual(STARTING_REPUTATION)
+      expect(store.reputationCheckedTurn).toBeNull()
+    })
+
+    it('restores the reputation of a saved game', async () => {
+      saveSnapshot({ game, shop, reputation: checked, reputationCheckedTurn: 3 })
+      const store = useGameStore()
+
+      await store.restore()
+
+      expect(store.reputation).toEqual(checked)
+      expect(store.reputationCheckedTurn).toBe(3)
+    })
   })
 })

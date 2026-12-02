@@ -1,8 +1,10 @@
-import type { Game, ShopItem } from '../api/types'
+import type { Game, Reputation, ShopItem } from '../api/types'
 
 export interface Snapshot {
   game: Game
   shop: ShopItem[]
+  reputation: Reputation
+  reputationCheckedTurn: number | null
 }
 
 export const STORAGE_KEY = 'mugloar-game-v1'

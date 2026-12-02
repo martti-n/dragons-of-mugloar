@@ -1,4 +1,4 @@
-import type { Ad, BuyResult, ErrorCode, Game, ShopItem, SolveResult } from './types'
+import type { Ad, BuyResult, ErrorCode, Game, Reputation, ShopItem, SolveResult } from './types'
 
 export class ApiError extends Error {
   override name = 'ApiError'
@@ -57,4 +57,6 @@ export const api = {
       'POST',
       `/games/${encodeURIComponent(gameId)}/shop/${encodeURIComponent(itemId)}/buy`,
     ),
+  checkReputation: (gameId: string) =>
+    request<Reputation>('POST', `/games/${encodeURIComponent(gameId)}/reputation`),
 }

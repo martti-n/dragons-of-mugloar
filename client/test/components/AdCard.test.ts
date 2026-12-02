@@ -14,6 +14,7 @@ const ad = (fields: Partial<Ad> = {}): Ad => ({
   expectedValue: 29.8,
   recommended: false,
   trap: false,
+  reputation: null,
   ...fields,
 })
 
