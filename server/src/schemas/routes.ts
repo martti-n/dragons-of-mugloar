@@ -19,7 +19,7 @@ const itemParamsSchema = gameParamsSchema.extend({ itemId: idSchema })
 
 const evaluatedAdSchema = rawAdSchema.omit({ encrypted: true }).extend({
   successRate: z.number(),
-  expectedValue: z.number(),
+  expectedReward: z.number(),
   recommended: z.boolean(),
   trap: z.boolean(),
   reputation: reputationSchema.nullable(),

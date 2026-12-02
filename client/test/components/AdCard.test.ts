@@ -12,7 +12,7 @@ const ad = (fields: Partial<Ad> = {}): Ad => ({
   expiresIn: 3,
   probability: 'Piece of cake',
   successRate: 0.97,
-  expectedValue: 29.8,
+  expectedReward: 38.8,
   recommended: false,
   trap: false,
   reputation: null,
@@ -63,14 +63,10 @@ describe('AdCard', () => {
     expect(mountCard().get('article').classes()).not.toContain('ring-accent')
   })
 
-  it.each([
-    [61.4, 'expected +61', 'text-success'],
-    [-115.2, 'expected −115', 'text-danger'],
-  ])('shows an expected value of %d as "%s"', (expectedValue, text, tone) => {
-    const value = paragraph(mountCard({ expectedValue }), 'expected')
-
-    expect(value?.text()).toBe(text)
-    expect(value?.get('span').classes()).toContain(tone)
+  it('shows the expected reward, rounded', () => {
+    expect(paragraph(mountCard({ expectedReward: 61.4 }), 'expected')?.text()).toBe(
+      'expected 61 gold',
+    )
   })
 
   it('lists the reputation groups an ad changes', () => {

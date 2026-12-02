@@ -25,7 +25,7 @@ const ad: Ad = {
   expiresIn: 3,
   probability: 'Piece of cake',
   successRate: 0.97,
-  expectedValue: 31.7,
+  expectedReward: 31.7,
   recommended: true,
   trap: false,
   reputation: null,
@@ -208,20 +208,44 @@ describe('App', () => {
       const other = { ...ad, recommended: false }
 
       vi.mocked(api.getAds).mockResolvedValue([
-        { ...other, adId: 'a1', message: 'Rich', reward: 90, successRate: 0.4, expiresIn: 5 },
-        { ...other, adId: 'a2', message: 'Safe', reward: 10, successRate: 0.9, expiresIn: 4 },
-        { ...other, adId: 'a3', message: 'Urgent', reward: 50, successRate: 0.6, expiresIn: 1 },
+        {
+          ...other,
+          adId: 'a1',
+          message: 'Rich',
+          reward: 90,
+          successRate: 0.4,
+          expectedReward: 36,
+          expiresIn: 5,
+        },
+        {
+          ...other,
+          adId: 'a2',
+          message: 'Safe',
+          reward: 10,
+          successRate: 0.9,
+          expectedReward: 9,
+          expiresIn: 4,
+        },
+        {
+          ...other,
+          adId: 'a3',
+          message: 'Urgent',
+          reward: 50,
+          successRate: 0.6,
+          expectedReward: 30,
+          expiresIn: 1,
+        },
       ])
 
       const wrapper = await mountApp()
 
       await clickButton(wrapper, 'Start game')
 
-      expect(missions(wrapper)).toEqual(['Safe', 'Urgent', 'Rich'])
-
-      await wrapper.get('select').setValue('reward')
-
       expect(missions(wrapper)).toEqual(['Rich', 'Urgent', 'Safe'])
+
+      await wrapper.get('select').setValue('successRate')
+
+      expect(missions(wrapper)).toEqual(['Safe', 'Urgent', 'Rich'])
 
       await wrapper.get('select').setValue('expiresIn')
 

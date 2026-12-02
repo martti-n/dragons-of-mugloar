@@ -13,7 +13,7 @@ export type TurnEvent =
 
 export async function playGame(
   api: GameApi,
-  { buyItems, lifePenalty }: { buyItems: boolean; lifePenalty?: number },
+  { buyItems }: { buyItems: boolean },
   onTurn: (event: TurnEvent) => void = () => {},
 ) {
   const game = await api.startGame()
@@ -40,7 +40,7 @@ export async function playGame(
         continue
       }
 
-      const ad = chooseAd(await api.getAds(gameId), lifePenalty)
+      const ad = chooseAd(await api.getAds(gameId))
 
       if (!ad) {
         throw new Error('No ads to solve')

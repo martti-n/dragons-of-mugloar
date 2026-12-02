@@ -30,7 +30,7 @@ const ad = (adId: string): Ad => ({
   expiresIn: 5,
   probability: 'Piece of cake',
   successRate: 0.97,
-  expectedValue: 10,
+  expectedReward: 10,
   recommended: false,
   trap: false,
   reputation: null,

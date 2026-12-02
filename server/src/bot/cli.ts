@@ -1,20 +1,18 @@
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { config } from '../config'
-import { LIFE_PENALTY } from '../evaluator'
 import { GameApiClient } from '../game-api/client'
 import { playGame, type TurnEvent } from './play'
 import { summarizeScores, TARGET_SCORE } from './report'
 
 const MAX_GAMES = 100
-const USAGE = `usage: npm run bot -- [--games <1-${MAX_GAMES}>] [--life-penalty <0 or more>] [--no-items]`
+const USAGE = `usage: npm run bot -- [--games <1-${MAX_GAMES}>] [--no-items]`
 
 function parseOptions() {
   try {
     const { values } = parseArgs({
       options: {
         games: { type: 'string', default: '1' },
-        'life-penalty': { type: 'string', default: String(LIFE_PENALTY) },
         items: { type: 'boolean', default: true },
       },
       allowNegative: true,
@@ -22,7 +20,6 @@ function parseOptions() {
 
     return {
       games: z.coerce.number().int().min(1).max(MAX_GAMES).parse(values.games),
-      lifePenalty: z.coerce.number().int().min(0).parse(values['life-penalty']),
       buyItems: values.items,
     }
   } catch {
@@ -31,7 +28,7 @@ function parseOptions() {
   }
 }
 
-const { games, buyItems, lifePenalty } = parseOptions()
+const { games, buyItems } = parseOptions()
 const api = new GameApiClient({
   baseUrl: config.GAME_API_URL,
   timeoutMs: config.GAME_API_TIMEOUT_MS,
@@ -70,11 +67,7 @@ function countLabel(event: TurnEvent) {
 
 for (let game = 1; game <= games; game++) {
   try {
-    const result = await playGame(
-      api,
-      { buyItems, lifePenalty },
-      games === 1 ? logTurn : countLabel,
-    )
+    const result = await playGame(api, { buyItems }, games === 1 ? logTurn : countLabel)
 
     scores.push(result.score)
     console.log(
@@ -90,7 +83,7 @@ if (games > 1) {
   const { passed, min, median, max } = summarizeScores(scores)
 
   console.log(
-    `\n${passed}/${games} games reached ${TARGET_SCORE} (items ${buyItems ? 'on' : 'off'}, life penalty ${lifePenalty})`,
+    `\n${passed}/${games} games reached ${TARGET_SCORE} (items ${buyItems ? 'on' : 'off'}})`,
   )
 
   console.log(`scores: min ${min}, median ${median}, max ${max}\n`)

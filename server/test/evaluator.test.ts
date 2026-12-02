@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateAds, isTrap, LIFE_PENALTY, successRate } from '../src/evaluator'
+import { adValue, evaluateAds, failureCost, isTrap, successRate } from '../src/evaluator'
 import { reputationChange } from '../src/reputation'
 import type { Ad } from '../src/schemas/game-api'
 
@@ -73,13 +73,31 @@ describe('evaluateAds', () => {
     expect(evaluateAds([])).toEqual([])
   })
 
-  it('values an ad at reward × p minus the life penalty × (1 − p), keeping the ad', () => {
+  it('prices a failure at a potion plus the best expected reward on the board', () => {
+    const ads = [ad('Gamble', 100), ad('Piece of cake', 40), trapAd('Sure thing', 500)]
+
+    expect(failureCost(ads)).toBeCloseTo(50 + 100 * successRate(ad('Gamble', 100)))
+  })
+
+  it('values an ad at reward × p minus the failure cost × (1 − p)', () => {
+    const gamble = ad('Gamble', 100)
+    const p = successRate(gamble)
+
+    expect(adValue(gamble, 120)).toBeCloseTo(100 * p - 120 * (1 - p))
+  })
+
+  it('values a risky ad above zero once rewards are high', () => {
+    const ads = [ad('Quite likely', 400), ad('Sure thing', 100)]
+
+    expect(adValue(ad('Quite likely', 400), failureCost(ads))).toBeGreaterThan(0)
+  })
+
+  it('shows the expected reward, reward × p, keeping the ad', () => {
     const gamble = ad('Gamble', 100)
     const p = successRate(gamble)
     const [evaluated] = evaluateAds([gamble])
 
-    expect(evaluated).toMatchObject({ ...gamble, successRate: p })
-    expect(evaluated?.expectedValue).toBeCloseTo(100 * p - LIFE_PENALTY * (1 - p))
+    expect(evaluated).toMatchObject({ ...gamble, successRate: p, expectedReward: 100 * p })
   })
 
   it('adds the reputation effect of a success', () => {
@@ -88,15 +106,6 @@ describe('evaluateAds', () => {
 
     expect(evaluated?.reputation).toEqual(reputationChange(steal))
     expect(unknown?.reputation).toBeNull()
-  })
-
-  it('takes a lower life penalty, which makes a riskier ad the best one', () => {
-    const ads = [ad('Gamble', 100), ad('Sure thing', 10)]
-    const best = (lifePenalty?: number) =>
-      evaluateAds(ads, lifePenalty).find((a) => a.recommended)?.probability
-
-    expect(best()).toBe('Sure thing')
-    expect(best(0)).toBe('Gamble')
   })
 
   it('keeps the original order', () => {

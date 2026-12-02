@@ -69,7 +69,7 @@ const turnsLeft = computed(() => `${ad.expiresIn} ${ad.expiresIn === 1 ? 'turn' 
       <div class="shrink-0 text-right">
         <p class="text-lg font-semibold tabular-nums">{{ ad.reward }} gold</p>
         <p class="text-xs text-muted-foreground">
-          expected <BaseSignedValue :value="Math.round(ad.expectedValue)" />
+          expected {{ Math.round(ad.expectedReward) }} gold
         </p>
       </div>
     </div>

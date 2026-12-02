@@ -10,7 +10,7 @@ const ad = (adId: string, fields: Partial<Ad>): Ad => ({
   expiresIn: 5,
   probability: 'Piece of cake',
   successRate: 0.9,
-  expectedValue: 0,
+  expectedReward: 0,
   recommended: false,
   trap: false,
   reputation: null,
@@ -18,22 +18,23 @@ const ad = (adId: string, fields: Partial<Ad>): Ad => ({
 })
 
 const ads = [
-  ad('a', { reward: 50, successRate: 0.5, expiresIn: 3 }),
-  ad('b', { reward: 10, successRate: 0.9, expiresIn: 7 }),
-  ad('c', { reward: 90, successRate: 0.2, expiresIn: 1 }),
+  ad('a', { reward: 50, successRate: 0.5, expectedReward: 25, expiresIn: 3 }),
+  ad('b', { reward: 10, successRate: 0.9, expectedReward: 9, expiresIn: 7 }),
+  ad('c', { reward: 90, successRate: 0.2, expectedReward: 18, expiresIn: 1 }),
 ]
 
 const ids = (list: Ad[]) => list.map((item) => item.adId)
 
 describe('useAdSorting', () => {
-  it('sorts by success chance by default', () => {
+  it('sorts by expected reward by default', () => {
     const { sortKey, sortedAds } = useAdSorting(ads)
 
-    expect(sortKey.value).toBe('successRate')
-    expect(ids(sortedAds.value)).toEqual(['b', 'a', 'c'])
+    expect(sortKey.value).toBe('expectedReward')
+    expect(ids(sortedAds.value)).toEqual(['a', 'c', 'b'])
   })
 
   it.each([
+    ['expectedReward', ['a', 'c', 'b']],
     ['reward', ['c', 'a', 'b']],
     ['successRate', ['b', 'a', 'c']],
     ['expiresIn', ['c', 'a', 'b']],
@@ -45,7 +46,7 @@ describe('useAdSorting', () => {
     expect(ids(sortedAds.value)).toEqual(expected)
   })
 
-  it.each(['reward', 'successRate', 'expiresIn'] as const)(
+  it.each(['expectedReward', 'reward', 'successRate', 'expiresIn'] as const)(
     'keeps the recommended ad first when sorting by %s',
     (key) => {
       const { sortKey, sortedAds } = useAdSorting([...ads, ad('r', { recommended: true })])
@@ -75,8 +76,8 @@ describe('useAdSorting', () => {
     const source = ref([ads[0]!])
     const { sortedAds } = useAdSorting(source)
 
-    source.value = [ads[0]!, ads[1]!]
+    source.value = [ads[1]!, ads[0]!]
 
-    expect(ids(sortedAds.value)).toEqual(['b', 'a'])
+    expect(ids(sortedAds.value)).toEqual(['a', 'b'])
   })
 })

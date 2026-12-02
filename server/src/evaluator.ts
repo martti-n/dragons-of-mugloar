@@ -24,15 +24,12 @@ const SUCCESS_RATES: Record<string, number> = {
  */
 const TRAP_MESSAGE = /super\s+awesome/i
 
-/**
- * What a lost life costs, in score. Well above a potion's 50 gold: the game has no turn limit,
- * so a slower game costs little, while losing the last life ends it.
- */
-export const LIFE_PENALTY = 300
+/** Lives have no cap, so a lost life is bought back with one potion. */
+const POTION_COST = 50
 
 export interface EvaluatedAd extends Ad {
   successRate: number
-  expectedValue: number
+  expectedReward: number
   recommended: boolean
   trap: boolean
   reputation: Reputation | null
@@ -50,25 +47,41 @@ export function successRate(ad: Ad) {
   return SUCCESS_RATES[ad.probability] ?? RISKY_RATE
 }
 
-export function evaluateAds(ads: Ad[], lifePenalty = LIFE_PENALTY): EvaluatedAd[] {
-  const evaluated = ads.map((ad) => {
+/**
+ * What a failure costs: a potion, plus the turn spent buying it, valued at what the best ad on the
+ * board is expected to earn. Rewards grow with level, so the board prices that turn without knowing
+ * the level.
+ */
+export function failureCost(ads: Ad[]) {
+  return POTION_COST + Math.max(0, ...ads.map((ad) => ad.reward * successRate(ad)))
+}
+
+/**
+ * Ranks ads for the recommendation: the expected reward minus the failure cost × (1 − p). Internal
+ * only; the player sees the expected reward and decides on the risk.
+ */
+export function adValue(ad: Ad, cost: number) {
+  const p = successRate(ad)
+
+  return ad.reward * p - cost * (1 - p)
+}
+
+export function evaluateAds(ads: Ad[]): EvaluatedAd[] {
+  const cost = failureCost(ads)
+  const best = ads.toSorted(
+    (a, b) => adValue(b, cost) - adValue(a, cost) || a.expiresIn - b.expiresIn,
+  )[0]
+
+  return ads.map((ad) => {
     const p = successRate(ad)
 
     return {
       ...ad,
       successRate: p,
-      expectedValue: ad.reward * p - lifePenalty * (1 - p),
-      recommended: false,
+      expectedReward: ad.reward * p,
+      recommended: ad === best && p > 0,
       trap: isTrap(ad),
       reputation: reputationChange(ad),
     }
   })
-
-  const best = evaluated.toSorted(
-    (a, b) => b.expectedValue - a.expectedValue || a.expiresIn - b.expiresIn,
-  )[0]
-
-  return evaluated.map((ad) =>
-    ad === best && ad.successRate > 0 ? { ...ad, recommended: true } : ad,
-  )
 }
