@@ -4,7 +4,7 @@ import { GameApiError } from '../game-api/errors'
 import type { BuyResult, ShopItem, SolveResult } from '../schemas/game-api'
 import { chooseAd, choosePurchase, stateChange } from './strategy'
 
-/** The longest measured game took about 250 turns; a game still running here means a bug. */
+/** A bot that keeps its level ahead of the turn can play for thousands of turns, so it stops here. */
 export const MAX_TURNS = 1000
 
 export type TurnEvent =
@@ -13,7 +13,7 @@ export type TurnEvent =
 
 export async function playGame(
   api: GameApi,
-  { buyItems }: { buyItems: boolean },
+  { buyItems, maxTurns = MAX_TURNS }: { buyItems: boolean; maxTurns?: number },
   onTurn: (event: TurnEvent) => void = () => {},
 ) {
   const game = await api.startGame()
@@ -23,11 +23,7 @@ export async function playGame(
   let state = 0
 
   try {
-    while (game.lives > 0) {
-      if (game.turn >= MAX_TURNS) {
-        throw new Error(`Still alive after ${game.turn} turns`)
-      }
-
+    while (game.lives > 0 && game.turn < maxTurns) {
       const item = choosePurchase({ ...game, startingLives }, shop, buyItems)
 
       if (item) {

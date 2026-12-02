@@ -124,15 +124,29 @@ describe('playGame', () => {
     await expect(playGame(api, { buyItems: false })).rejects.toThrow('No ads')
   })
 
-  it('stops with an error when the game outlasts the turn limit', async () => {
+  it('stops at the turn limit and reports the score so far', async () => {
     const api = fakeApi({ lives: 3, gold: 0 })
 
     api.solveAd.mockResolvedValue(
       solveResult({ success: true, lives: 3, score: 40, turn: MAX_TURNS }),
     )
 
-    await expect(playGame(api, { buyItems: false })).rejects.toThrow('Still alive')
+    await expect(playGame(api, { buyItems: false })).resolves.toMatchObject({
+      score: 40,
+      turns: MAX_TURNS,
+    })
+
     expect(api.solveAd).toHaveBeenCalledOnce()
+  })
+
+  it('takes a lower turn limit', async () => {
+    const api = fakeApi({ lives: 3, gold: 0 })
+
+    api.solveAd.mockResolvedValue(solveResult({ success: true, lives: 3, turn: 5 }))
+
+    await expect(playGame(api, { buyItems: false, maxTurns: 5 })).resolves.toMatchObject({
+      turns: 5,
+    })
   })
 
   it('stops taking steals once one more would bring traps on', async () => {

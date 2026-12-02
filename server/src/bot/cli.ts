@@ -2,17 +2,18 @@ import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { config } from '../config'
 import { GameApiClient } from '../game-api/client'
-import { playGame, type TurnEvent } from './play'
+import { MAX_TURNS, playGame, type TurnEvent } from './play'
 import { summarizeScores, TARGET_SCORE } from './report'
 
 const MAX_GAMES = 100
-const USAGE = `usage: npm run bot -- [--games <1-${MAX_GAMES}>] [--no-items]`
+const USAGE = `usage: npm run bot -- [--games <1-${MAX_GAMES}>] [--max-turns <1 or more>] [--no-items]`
 
 function parseOptions() {
   try {
     const { values } = parseArgs({
       options: {
         games: { type: 'string', default: '1' },
+        'max-turns': { type: 'string', default: String(MAX_TURNS) },
         items: { type: 'boolean', default: true },
       },
       allowNegative: true,
@@ -20,6 +21,7 @@ function parseOptions() {
 
     return {
       games: z.coerce.number().int().min(1).max(MAX_GAMES).parse(values.games),
+      maxTurns: z.coerce.number().int().min(1).parse(values['max-turns']),
       buyItems: values.items,
     }
   } catch {
@@ -28,7 +30,7 @@ function parseOptions() {
   }
 }
 
-const { games, buyItems } = parseOptions()
+const { games, buyItems, maxTurns } = parseOptions()
 const api = new GameApiClient({
   baseUrl: config.GAME_API_URL,
   timeoutMs: config.GAME_API_TIMEOUT_MS,
@@ -67,7 +69,7 @@ function countLabel(event: TurnEvent) {
 
 for (let game = 1; game <= games; game++) {
   try {
-    const result = await playGame(api, { buyItems }, games === 1 ? logTurn : countLabel)
+    const result = await playGame(api, { buyItems, maxTurns }, games === 1 ? logTurn : countLabel)
 
     scores.push(result.score)
     console.log(
@@ -83,7 +85,7 @@ if (games > 1) {
   const { passed, min, median, max } = summarizeScores(scores)
 
   console.log(
-    `\n${passed}/${games} games reached ${TARGET_SCORE} (items ${buyItems ? 'on' : 'off'}})`,
+    `\n${passed}/${games} games reached ${TARGET_SCORE} (items ${buyItems ? 'on' : 'off'})`,
   )
 
   console.log(`scores: min ${min}, median ${median}, max ${max}\n`)
