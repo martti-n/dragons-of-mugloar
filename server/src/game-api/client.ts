@@ -5,6 +5,7 @@ import {
   buyResultSchema,
   gameSchema,
   rawAdSchema,
+  reputationSchema,
   shopItemSchema,
   solveResultSchema,
 } from '../schemas/game-api'
@@ -17,7 +18,7 @@ export interface GameApiOptions {
 
 export type GameApi = Pick<
   GameApiClient,
-  'startGame' | 'getShop' | 'getAds' | 'solveAd' | 'buyItem'
+  'startGame' | 'getShop' | 'getAds' | 'solveAd' | 'buyItem' | 'investigateReputation'
 >
 
 type Method = 'GET' | 'POST'
@@ -64,6 +65,14 @@ export class GameApiClient {
       'POST',
       `/${encodeURIComponent(gameId)}/shop/buy/${encodeURIComponent(itemId)}`,
       buyResultSchema,
+    )
+  }
+
+  investigateReputation(gameId: string) {
+    return this.request(
+      'POST',
+      `/${encodeURIComponent(gameId)}/investigate/reputation`,
+      reputationSchema,
     )
   }
 

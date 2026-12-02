@@ -17,6 +17,7 @@ function fakeApi(start: { lives: number; gold: number }) {
     getAds: vi.fn().mockResolvedValue(ads),
     solveAd: vi.fn(),
     buyItem: vi.fn(),
+    investigateReputation: vi.fn(),
   } satisfies GameApi
 }
 

@@ -51,3 +51,8 @@ export const buyItemSchema = {
   params: itemParamsSchema,
   response: { 200: buyResultSchema, ...errorResponses },
 }
+
+export const checkReputationSchema = {
+  params: gameParamsSchema,
+  response: { 200: reputationSchema, ...errorResponses },
+}

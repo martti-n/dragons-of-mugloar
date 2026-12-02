@@ -5,6 +5,7 @@ import buyResult from './fixtures/buy-success.json'
 import ads from './fixtures/ads.json'
 import shop from './fixtures/shop.json'
 import solveResult from './fixtures/solve-success.json'
+import reputation from './fixtures/reputation.json'
 import game from './fixtures/start.json'
 
 export const invalidRequest = { code: 'INVALID_REQUEST', message: 'Invalid request' }
@@ -17,6 +18,7 @@ export function fakeGameApi() {
     getShop: vi.fn().mockResolvedValue(shop),
     solveAd: vi.fn().mockResolvedValue(solveResult),
     buyItem: vi.fn().mockResolvedValue(buyResult),
+    investigateReputation: vi.fn().mockResolvedValue(reputation),
   } satisfies GameApi
 }
 

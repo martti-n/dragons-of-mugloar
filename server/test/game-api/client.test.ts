@@ -6,6 +6,7 @@ import adsEncrypted from '../fixtures/ads-encrypted-1.json'
 import buyFailure from '../fixtures/buy-failure.json'
 import buySuccess from '../fixtures/buy-success.json'
 import gameOver from '../fixtures/game-over.json'
+import reputation from '../fixtures/reputation.json'
 import shop from '../fixtures/shop.json'
 import solveFailure from '../fixtures/solve-failure.json'
 import solveSuccess from '../fixtures/solve-success.json'
@@ -113,6 +114,16 @@ describe('game API client', () => {
     const { api } = apiReturning(200, body)
 
     await expect(api.buyItem('game1', 'hpot')).resolves.toEqual(body)
+  })
+
+  it('investigates the reputation', async () => {
+    const { api, fetch } = apiReturning(200, reputation)
+
+    await expect(api.investigateReputation('game1')).resolves.toEqual(reputation)
+    expect(fetch).toHaveBeenCalledWith(
+      `${baseUrl}/game1/investigate/reputation`,
+      expect.objectContaining({ method: 'POST' }),
+    )
   })
 
   it.each([
