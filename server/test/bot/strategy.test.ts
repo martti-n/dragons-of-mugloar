@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { chooseAd, choosePurchase, TRAP_STATE } from '../../src/bot/strategy'
+import { type BotState, chooseAd, choosePurchase, TRAP_STATE } from '../../src/bot/strategy'
 import shop from '../fixtures/shop.json'
 
 function ad(probability: string, reward: number) {
   return { adId: `${probability}-${reward}`, message: 'Help', reward, expiresIn: 5, probability }
 }
 
-const state = (lives: number, gold: number) => ({ lives, startingLives: 3, gold })
+const bot = (state: Partial<BotState>): BotState => ({
+  lives: 3,
+  startingLives: 3,
+  gold: 0,
+  bought: {},
+  ...state,
+})
+
+const items = { buyItems: true }
+const potionsOnly = { buyItems: false }
 
 describe('chooseAd', () => {
   it('returns undefined when there are no ads', () => {
@@ -42,26 +51,34 @@ describe('chooseAd', () => {
 
 describe('choosePurchase', () => {
   it('buys a potion below 3 lives when gold covers it', () => {
-    expect(choosePurchase(state(2, 50), shop, false)?.id).toBe('hpot')
+    expect(choosePurchase(bot({ lives: 2, gold: 50 }), shop, potionsOnly)?.id).toBe('hpot')
   })
 
   it('buys nothing below 3 lives without enough gold', () => {
-    expect(choosePurchase(state(2, 49), shop, true)).toBeUndefined()
+    expect(choosePurchase(bot({ lives: 2, gold: 49 }), shop, items)).toBeUndefined()
   })
 
   it('buys no items unless asked to', () => {
-    expect(choosePurchase(state(3, 500), shop, false)).toBeUndefined()
+    expect(choosePurchase(bot({ gold: 500 }), shop, potionsOnly)).toBeUndefined()
   })
 
   it('keeps 50 gold back for a potion when buying items', () => {
-    expect(choosePurchase(state(3, 349), shop, true)).toBeUndefined()
+    expect(choosePurchase(bot({ gold: 349 }), shop, items)).toBeUndefined()
   })
 
-  it('buys the most expensive item, for the most levels per turn', () => {
-    expect(choosePurchase(state(3, 350), shop, true)?.cost).toBe(300)
+  it('buys a 300-gold item, for the most levels per turn', () => {
+    expect(choosePurchase(bot({ gold: 350 }), shop, items)?.id).toBe('ch')
+  })
+
+  it('rotates the 300-gold items, the one bought fewest times first', () => {
+    expect(choosePurchase(bot({ gold: 350, bought: { ch: 1 } }), shop, items)?.id).toBe('rf')
+
+    const allButMtrix = { ch: 2, rf: 1, iron: 1, wingpotmax: 1 }
+
+    expect(choosePurchase(bot({ gold: 350, bought: allButMtrix }), shop, items)?.id).toBe('mtrix')
   })
 
   it('heals before buying items', () => {
-    expect(choosePurchase(state(2, 500), shop, true)?.id).toBe('hpot')
+    expect(choosePurchase(bot({ lives: 2, gold: 500 }), shop, items)?.id).toBe('hpot')
   })
 })

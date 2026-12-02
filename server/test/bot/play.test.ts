@@ -79,7 +79,7 @@ describe('playGame', () => {
     expect(onTurn.mock.calls[0]?.[0]).toMatchObject({ type: 'solve', ad: { adId: 'safe' } })
   })
 
-  it('buys the same item again and reports the level from the last purchase', async () => {
+  it('rotates items and reports the level from the last purchase', async () => {
     const api = fakeApi({ lives: 3, gold: 650 })
     const bought = { shoppingSuccess: true, lives: 3, turn: 1 }
 
@@ -93,7 +93,7 @@ describe('playGame', () => {
 
     expect(api.buyItem).toHaveBeenCalledTimes(2)
     expect(api.buyItem).toHaveBeenNthCalledWith(1, 'g1', 'ch')
-    expect(api.buyItem).toHaveBeenNthCalledWith(2, 'g1', 'ch')
+    expect(api.buyItem).toHaveBeenNthCalledWith(2, 'g1', 'rf')
   })
 
   it('ends normally when the game API says the game is over', async () => {

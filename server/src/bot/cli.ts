@@ -85,7 +85,8 @@ if (games > 1) {
   const { passed, min, median, max } = summarizeScores(scores)
 
   console.log(
-    `\n${passed}/${games} games reached ${TARGET_SCORE} (items ${buyItems ? 'on' : 'off'})`,
+    `\n${passed}/${games} games reached ${TARGET_SCORE} ` +
+      `(items ${buyItems ? 'on' : 'off'}, max turns ${maxTurns})`,
   )
 
   console.log(`scores: min ${min}, median ${median}, max ${max}\n`)

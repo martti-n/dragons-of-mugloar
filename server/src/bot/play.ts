@@ -2,10 +2,10 @@ import type { EvaluatedAd } from '../evaluator'
 import type { GameApi } from '../game-api/client'
 import { GameApiError } from '../game-api/errors'
 import type { BuyResult, ShopItem, SolveResult } from '../schemas/game-api'
-import { chooseAd, choosePurchase, stateChange } from './strategy'
+import { type BotOptions, chooseAd, choosePurchase, stateChange } from './strategy'
 
-/** A bot that keeps its level ahead of the turn can play for thousands of turns, so it stops here. */
-export const MAX_TURNS = 1000
+/** Where a game stops if it is still going; `maxTurns` overrides it. */
+export const MAX_TURNS = 300
 
 export type TurnEvent =
   | { type: 'solve'; ad: EvaluatedAd; result: SolveResult }
@@ -13,18 +13,21 @@ export type TurnEvent =
 
 export async function playGame(
   api: GameApi,
-  { buyItems, maxTurns = MAX_TURNS }: { buyItems: boolean; maxTurns?: number },
+  options: BotOptions,
   onTurn: (event: TurnEvent) => void = () => {},
 ) {
   const game = await api.startGame()
   const { gameId, lives: startingLives } = game
   const shop = await api.getShop(gameId)
-  /** State reputation, added up from successful solves: reading it would cost a turn. */
-  let state = 0
+  const { maxTurns = MAX_TURNS } = options
+
+  /** Added up from successful solves: reading it would cost a turn. */
+  let stateReputation = 0
+  const bought: Record<string, number> = {}
 
   try {
     while (game.lives > 0 && game.turn < maxTurns) {
-      const item = choosePurchase({ ...game, startingLives }, shop, buyItems)
+      const item = choosePurchase({ ...game, startingLives, bought }, shop, options)
 
       if (item) {
         const result = await api.buyItem(gameId, item.id)
@@ -34,11 +37,12 @@ export async function playGame(
         }
 
         Object.assign(game, result)
+        bought[item.id] = (bought[item.id] ?? 0) + 1
         onTurn({ type: 'buy', item, result })
         continue
       }
 
-      const ad = chooseAd(await api.getAds(gameId), state)
+      const ad = chooseAd(await api.getAds(gameId), stateReputation)
 
       if (!ad) {
         throw new Error('No ads to solve')
@@ -49,7 +53,7 @@ export async function playGame(
       Object.assign(game, result)
 
       if (result.success) {
-        state += stateChange(ad)
+        stateReputation += stateChange(ad)
       }
 
       onTurn({ type: 'solve', ad, result })
