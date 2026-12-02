@@ -48,8 +48,12 @@ describe('reputationChange', () => {
     expect(effect(message)).toEqual(expected)
   })
 
-  it('returns null for "Steal … from", whose effect is only inferred', () => {
-    expect(effect('Steal the golden horn from Mr Fox')).toBeNull()
+  it('rates "Steal … from" apart from "Steal … delivery to"', () => {
+    expect(effect('Steal the golden horn from Mr Fox')).toEqual({
+      people: 1,
+      state: -1,
+      underworld: 0,
+    })
   })
 
   it('returns null for an unknown message', () => {
