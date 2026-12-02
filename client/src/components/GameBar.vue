@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useGameStore } from '../stores/game'
 import IconShop from './icons/IconShop.vue'
-import BaseButton from './ui/BaseButton.vue'
+import BaseIconButton from './ui/BaseIconButton.vue'
 import BaseStat from './ui/BaseStat.vue'
 
 defineProps<{ shopId: string }>()
@@ -29,16 +29,14 @@ const store = useGameStore()
         <BaseStat label="Level" :value="store.activeGame.level" />
         <BaseStat label="Turn" :value="store.activeGame.turn" />
       </dl>
-      <BaseButton
-        variant="secondary"
-        class="aria-expanded:bg-primary/10 aria-expanded:text-primary aria-expanded:ring-1 aria-expanded:ring-primary/40 aria-expanded:ring-inset"
-        aria-label="Shop"
-        :aria-controls="shopId"
-        :aria-expanded="shopOpen"
+      <BaseIconButton
+        label="Shop"
+        :controls="shopId"
+        :expanded="shopOpen"
         @click="shopOpen = !shopOpen"
       >
         <IconShop />
-      </BaseButton>
+      </BaseIconButton>
     </div>
   </section>
 </template>
