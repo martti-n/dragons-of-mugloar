@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chooseAd, choosePurchase } from '../../src/bot/strategy'
+import { chooseAd, choosePurchase, TRAP_STATE } from '../../src/bot/strategy'
 import shop from '../fixtures/shop.json'
 
 function ad(probability: string, reward: number) {
@@ -10,19 +10,33 @@ const state = (lives: number, gold: number) => ({ lives, startingLives: 3, gold 
 
 describe('chooseAd', () => {
   it('returns undefined when there are no ads', () => {
-    expect(chooseAd([])).toBeUndefined()
+    expect(chooseAd([], 0)).toBeUndefined()
   })
 
   it('picks the recommended ad', () => {
     const trap = { ...ad('Sure thing', 150), message: 'Steal super awesome pot' }
 
-    expect(chooseAd([ad('Impossible', 80), trap, ad('Piece of cake', 40)])?.adId).toBe(
+    expect(chooseAd([ad('Impossible', 80), trap, ad('Piece of cake', 40)], 0)?.adId).toBe(
       'Piece of cake-40',
     )
   })
 
   it('still picks an ad when none is recommended', () => {
-    expect(chooseAd([ad('Impossible', 60), ad('Impossible', 80)])).toBeDefined()
+    expect(chooseAd([ad('Impossible', 60), ad('Impossible', 80)], 0)).toBeDefined()
+  })
+
+  const steal = { ...ad('Sure thing', 200), message: 'Steal pot delivery to Ann Lee' }
+
+  it('takes a steal that keeps State above the trap level', () => {
+    expect(chooseAd([steal, ad('Sure thing', 10)], TRAP_STATE + 3)?.adId).toBe(steal.adId)
+  })
+
+  it('skips a steal that would bring traps on', () => {
+    expect(chooseAd([steal, ad('Sure thing', 10)], TRAP_STATE + 2)?.adId).toBe('Sure thing-10')
+  })
+
+  it('takes such a steal when no other ad is left', () => {
+    expect(chooseAd([steal], TRAP_STATE + 2)?.adId).toBe(steal.adId)
   })
 })
 

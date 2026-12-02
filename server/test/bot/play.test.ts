@@ -134,4 +134,24 @@ describe('playGame', () => {
     await expect(playGame(api, { buyItems: false })).rejects.toThrow('Still alive')
     expect(api.solveAd).toHaveBeenCalledOnce()
   })
+
+  it('stops taking steals once one more would bring traps on', async () => {
+    const api = fakeApi({ lives: 3, gold: 0 })
+
+    api.getAds.mockResolvedValue([
+      { ...ads[1], adId: 'steal', reward: 100, message: 'Steal pot delivery to Ann Lee' },
+      { ...ads[1], adId: 'help', reward: 10, message: 'Help defending Penport' },
+    ])
+
+    for (let turn = 1; turn <= 4; turn++) {
+      api.solveAd.mockResolvedValueOnce(solveResult({ success: true, lives: 3, turn }))
+    }
+
+    api.solveAd.mockResolvedValueOnce(solveResult({ turn: 5 }))
+    await playGame(api, { buyItems: false })
+
+    expect(api.solveAd).toHaveBeenCalledTimes(5)
+    expect(api.solveAd).toHaveBeenNthCalledWith(4, 'g1', 'steal')
+    expect(api.solveAd).toHaveBeenNthCalledWith(5, 'g1', 'help')
+  })
 })
