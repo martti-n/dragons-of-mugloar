@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { evaluateAds, isTrap, LIFE_PENALTY, successRate } from '../src/evaluator'
+import { reputationChange } from '../src/reputation'
 import type { Ad } from '../src/schemas/game-api'
 
 function ad(probability: string, reward: number, expiresIn = 5): Ad {
@@ -79,6 +80,14 @@ describe('evaluateAds', () => {
 
     expect(evaluated).toMatchObject({ ...gamble, successRate: p })
     expect(evaluated?.expectedValue).toBeCloseTo(100 * p - LIFE_PENALTY * (1 - p))
+  })
+
+  it('adds the reputation effect of a success', () => {
+    const steal = { ...ad('Sure thing', 50), message: 'Steal pot delivery to Ann Lee' }
+    const [evaluated, unknown] = evaluateAds([steal, ad('Sure thing', 10)])
+
+    expect(evaluated?.reputation).toEqual(reputationChange(steal))
+    expect(unknown?.reputation).toBeNull()
   })
 
   it('takes a lower life penalty, which makes a riskier ad the best one', () => {

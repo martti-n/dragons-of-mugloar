@@ -41,9 +41,16 @@ export const buyResultSchema = z.object({
   turn: z.number(),
 })
 
+export const reputationSchema = z.object({
+  people: z.number(),
+  state: z.number(),
+  underworld: z.number(),
+})
+
 export type Game = z.infer<typeof gameSchema>
 export type RawAd = z.infer<typeof rawAdSchema>
 export type Ad = Omit<RawAd, 'encrypted'>
 export type SolveResult = z.infer<typeof solveResultSchema>
 export type ShopItem = z.infer<typeof shopItemSchema>
 export type BuyResult = z.infer<typeof buyResultSchema>
+export type Reputation = z.infer<typeof reputationSchema>

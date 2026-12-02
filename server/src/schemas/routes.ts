@@ -3,6 +3,7 @@ import {
   buyResultSchema,
   gameSchema,
   rawAdSchema,
+  reputationSchema,
   shopItemSchema,
   solveResultSchema,
 } from './game-api'
@@ -20,6 +21,7 @@ const evaluatedAdSchema = rawAdSchema.omit({ encrypted: true }).extend({
   expectedValue: z.number(),
   recommended: z.boolean(),
   trap: z.boolean(),
+  reputation: reputationSchema.nullable(),
 })
 
 export const startGameSchema = {

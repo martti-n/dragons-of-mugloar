@@ -1,4 +1,5 @@
-import type { Ad } from './schemas/game-api'
+import { reputationChange } from './reputation'
+import type { Ad, Reputation } from './schemas/game-api'
 
 const RISKY_RATE = 0.41
 
@@ -34,6 +35,7 @@ export interface EvaluatedAd extends Ad {
   expectedValue: number
   recommended: boolean
   trap: boolean
+  reputation: Reputation | null
 }
 
 export function isTrap({ message }: Ad) {
@@ -58,6 +60,7 @@ export function evaluateAds(ads: Ad[], lifePenalty = LIFE_PENALTY): EvaluatedAd[
       expectedValue: ad.reward * p - lifePenalty * (1 - p),
       recommended: false,
       trap: isTrap(ad),
+      reputation: reputationChange(ad),
     }
   })
 
