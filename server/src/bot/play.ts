@@ -1,4 +1,4 @@
-import type { EvaluatedAd } from '../evaluator'
+import type { EvaluatedAd } from '../game/evaluator'
 import type { GameApi } from '../game-api/client'
 import { GameApiError } from '../game-api/errors'
 import type { BuyResult, ShopItem, SolveResult } from '../schemas/game-api'

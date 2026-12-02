@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { EvaluatedAd } from '../../src/evaluator'
+import type { EvaluatedAd } from '../../src/game/evaluator'
 import ads from '../fixtures/ads.json'
 import { buildTestApp, invalidRequest } from '../helpers'
 

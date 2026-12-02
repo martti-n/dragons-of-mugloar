@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { itemEffect } from '../src/shop'
+import { itemEffect } from '../../src/game/shop'
 
 describe('itemEffect', () => {
   it('gives a healing potion one life', () => {

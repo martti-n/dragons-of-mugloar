@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { reputationChange } from '../src/reputation'
+import { reputationChange } from '../../src/game/reputation'
 
 const effect = (message: string) =>
   reputationChange({ adId: 'a1', message, reward: 10, expiresIn: 5, probability: 'Sure thing' })

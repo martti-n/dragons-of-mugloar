@@ -1,5 +1,5 @@
 import { isTrap } from './evaluator'
-import type { Ad, Reputation } from './schemas/game-api'
+import type { Ad, Reputation } from '../schemas/game-api'
 
 const effect = (people: number, state: number, underworld: number) => ({
   people,

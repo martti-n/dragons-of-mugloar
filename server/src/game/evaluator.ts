@@ -1,5 +1,5 @@
 import { reputationChange } from './reputation'
-import type { Ad, Reputation } from './schemas/game-api'
+import type { Ad, Reputation } from '../schemas/game-api'
 
 const RISKY_RATE = 0.41
 

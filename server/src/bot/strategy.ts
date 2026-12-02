@@ -1,5 +1,5 @@
-import { evaluateAds } from '../evaluator'
-import { reputationChange } from '../reputation'
+import { evaluateAds } from '../game/evaluator'
+import { reputationChange } from '../game/reputation'
 import type { Ad, ShopItem } from '../schemas/game-api'
 
 const POTION_ID = 'hpot'

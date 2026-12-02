@@ -1,5 +1,5 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
-import { evaluateAds } from '../evaluator'
+import { evaluateAds } from '../game/evaluator'
 import { getAdsSchema } from '../schemas/routes'
 
 const getAds: FastifyPluginAsyncZod = async (app) => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { adValue, evaluateAds, failureCost, isTrap, successRate } from '../src/evaluator'
-import { reputationChange } from '../src/reputation'
-import type { Ad } from '../src/schemas/game-api'
+import { adValue, evaluateAds, failureCost, isTrap, successRate } from '../../src/game/evaluator'
+import { reputationChange } from '../../src/game/reputation'
+import type { Ad } from '../../src/schemas/game-api'
 
 function ad(probability: string, reward: number, expiresIn = 5): Ad {
   return {

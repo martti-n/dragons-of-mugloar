@@ -1,4 +1,4 @@
-import type { ItemEffect, ShopItem } from './schemas/game-api'
+import type { ItemEffect, ShopItem } from '../schemas/game-api'
 
 const POTION_ID = 'hpot'
 
