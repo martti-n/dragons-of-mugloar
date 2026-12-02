@@ -211,4 +211,6 @@ on an iPhone.
   how a success changes reputation, and the reputation popup warns from State −8, so that call is left to the player.
 - **The bot does not retry when rate-limited.** Long benchmarks can hit the game API's rate limit (HTTP 429), and the
   game in progress then ends with an error and counts as 0.
+- **The sort dropdown misbehaves in Chrome DevTools device mode.** The native select does not work properly
+  there, but works on the devices themselves.
 - **No production setup.** The app runs only on the Vite dev server, which forwards `/api` to Fastify.
