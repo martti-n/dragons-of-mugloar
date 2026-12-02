@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatCompact, formatNumber } from '../lib/format'
 import { useGameStore } from '../stores/game'
 import IconShop from './icons/IconShop.vue'
 import ReputationButton from './ReputationButton.vue'
@@ -20,8 +21,18 @@ const store = useGameStore()
   >
     <div class="flex items-center gap-2 sm:gap-6">
       <dl class="grid grid-cols-5 gap-x-2 text-center sm:gap-x-6">
-        <BaseStat compact label="Score" :value="store.activeGame.score" />
-        <BaseStat compact label="Gold" :value="store.activeGame.gold" />
+        <BaseStat
+          compact
+          label="Score"
+          :value="formatCompact(store.activeGame.score)"
+          :full-value="formatNumber(store.activeGame.score)"
+        />
+        <BaseStat
+          compact
+          label="Gold"
+          :value="formatCompact(store.activeGame.gold)"
+          :full-value="formatNumber(store.activeGame.gold)"
+        />
         <BaseStat
           compact
           label="Lives"

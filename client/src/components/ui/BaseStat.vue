@@ -1,5 +1,15 @@
 <script setup lang="ts">
-defineProps<{ label: string; value: string | number; danger?: boolean; compact?: boolean }>()
+import { computed } from 'vue'
+
+const { value, fullValue = '' } = defineProps<{
+  label: string
+  value: string | number
+  fullValue?: string
+  danger?: boolean
+  compact?: boolean
+}>()
+
+const shortened = computed(() => fullValue !== '' && fullValue !== String(value))
 </script>
 
 <template>
@@ -14,10 +24,15 @@ defineProps<{ label: string; value: string | number; danger?: boolean; compact?:
       {{ label }}
     </dt>
     <dd
+      :title="shortened ? fullValue : undefined"
       class="font-semibold tabular-nums"
       :class="[compact ? 'text-base sm:text-lg' : 'text-lg', { 'text-danger': danger }]"
     >
-      {{ value }}
+      <template v-if="shortened">
+        <span aria-hidden="true">{{ value }}</span>
+        <span class="sr-only">{{ fullValue }}</span>
+      </template>
+      <template v-else>{{ value }}</template>
     </dd>
   </div>
 </template>
