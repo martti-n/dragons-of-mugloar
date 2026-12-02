@@ -37,6 +37,9 @@ Configuration is optional: copy `.env.example` to `.env` to change the port, the
   label and a warning. The bot's pick is marked **Recommended** and pinned first. You can sort the rest by
   expected reward (the default), success chance, reward or expiry.
 - The **shop** (bottom bar) sells healing potions and items, grouped by kind. Items raise your dragon's level.
+- Under the shop button, the bar counts your dragon's **stats** (claws, fuel, plating, books, wings): +1 for each
+  100-gold item of that kind, +2 for each 300-gold one. A stat still at 0 shows in red, since owning every kind
+  keeps the board easy later in a game. The game API does not report stats, so they are counted from your purchases.
 - The **reputation** popup (bottom bar) shows People, State and Underworld, estimated from your solves. Checking
   the real values costs a turn. It warns from State −8, since traps start to appear at −10.
 - Every action spends a turn, and missions expire as turns pass, so the list refreshes after each one.
@@ -85,7 +88,7 @@ failureCost = 50 + the best reward × p on the board
 - **Why 300-gold items, in turn.** A 300-gold item gives 2 levels per turn spent shopping, a 100-gold one 1, and
   turns run out before gold does. From about turn 50 the board gets harder unless level keeps up with the turn,
   and only if the bot buys every kind of item: buying the same one over and over raises the level just as fast,
-  but the easy ads dry up. The five kinds (claws, fuel, plating, tricks, wings) probably train separate
+  but the easy ads dry up. The five kinds (claws, fuel, plating, books, wings) probably train separate
   attributes.
 
 Ties go to the ad that expires sooner. Labels the game might add later are treated as risky.
@@ -116,9 +119,8 @@ server/src/
   game-api/     client for the game API: requests, errors, decoding encrypted ads
   schemas/      Zod schemas: game API responses, our routes and the error body
   routes/       one Fastify route per file
-  evaluator.ts  scores ads (pure function)
-  reputation.ts how a success changes reputation, from the ad's wording
-  shop.ts       what each item does
+  game/         game rules: the ad evaluator (pure function), how a success changes reputation, what each
+                item does
   bot/          game loop, purchase strategy and the CLI
 ```
 
