@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../../src/api/client'
 import type { Ad, Game, ShopItem } from '../../src/api/types'
+import { STARTING_STATS } from '../../src/lib/dragonStats'
 import { STARTING_REPUTATION } from '../../src/lib/reputation'
 import { loadSnapshot, saveSnapshot, STORAGE_KEY } from '../../src/stores/snapshot'
 import { useGameStore } from '../../src/stores/game'
@@ -81,6 +82,7 @@ describe('game store', () => {
       shop,
       reputation: STARTING_REPUTATION,
       reputationCheckedTurn: null,
+      stats: STARTING_STATS,
     })
   })
 
@@ -466,6 +468,67 @@ describe('game store', () => {
 
       expect(store.reputation).toEqual(checked)
       expect(store.reputationCheckedTurn).toBe(3)
+    })
+  })
+
+  describe('dragon stats', () => {
+    const bought = { shoppingSuccess: true, gold: 0, lives: 3, level: 2, turn: 1 }
+
+    it('adds a successful purchase to its stat and saves it', async () => {
+      const store = await startedStore()
+
+      vi.mocked(api.buyItem).mockResolvedValue(bought)
+      await store.buy('ch')
+
+      expect(store.stats).toEqual({ ...STARTING_STATS, claws: 2 })
+      expect(loadSnapshot()?.stats).toEqual({ ...STARTING_STATS, claws: 2 })
+    })
+
+    it('leaves the stats alone when the purchase fails', async () => {
+      const store = await startedStore()
+
+      vi.mocked(api.buyItem).mockResolvedValue({ ...bought, shoppingSuccess: false, level: 0 })
+      await store.buy('ch')
+
+      expect(store.stats).toEqual(STARTING_STATS)
+    })
+
+    it('starts a new game with the starting stats', async () => {
+      const store = await startedStore()
+
+      vi.mocked(api.buyItem).mockResolvedValue(bought)
+      await store.buy('mtrix')
+      await store.start()
+
+      expect(store.stats).toEqual(STARTING_STATS)
+    })
+
+    it('restores the stats of a saved game', async () => {
+      const stats = { ...STARTING_STATS, wings: 3 }
+
+      saveSnapshot({
+        game,
+        shop,
+        reputation: STARTING_REPUTATION,
+        reputationCheckedTurn: null,
+        stats,
+      })
+
+      const store = useGameStore()
+
+      await store.restore()
+
+      expect(store.stats).toEqual(stats)
+    })
+
+    it('restores a snapshot saved without stats with the starting stats', async () => {
+      saveSnapshot({ game, shop, reputation: STARTING_REPUTATION, reputationCheckedTurn: null })
+      const store = useGameStore()
+
+      await store.restore()
+
+      expect(store.status).toBe('playing')
+      expect(store.stats).toEqual(STARTING_STATS)
     })
   })
 })

@@ -1,10 +1,12 @@
 import type { Game, Reputation, ShopItem } from '../api/types'
+import type { DragonStats } from '../lib/dragonStats'
 
 export interface Snapshot {
   game: Game
   shop: ShopItem[]
   reputation: Reputation
   reputationCheckedTurn: number | null
+  stats?: DragonStats
 }
 
 export const STORAGE_KEY = 'mugloar-game-v1'

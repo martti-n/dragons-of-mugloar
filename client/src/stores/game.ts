@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { api, ApiError } from '../api/client'
 import type { Ad, Game, Reputation, ShopItem } from '../api/types'
+import { addPurchase, STARTING_STATS, type DragonStats } from '../lib/dragonStats'
 import { addReputation, STARTING_REPUTATION } from '../lib/reputation'
 import { clearSnapshot, loadSnapshot, saveSnapshot } from './snapshot'
 
@@ -27,6 +28,7 @@ export const useGameStore = defineStore('game', () => {
   const shop = ref<ShopItem[]>([])
   const reputation = ref<Reputation>(STARTING_REPUTATION)
   const reputationCheckedTurn = ref<number | null>(null)
+  const stats = ref<DragonStats>(STARTING_STATS)
   const lastResult = ref<ActionResult | null>(null)
   const pending = ref<PendingAction | null>(null)
   const isBusy = ref(false)
@@ -44,6 +46,7 @@ export const useGameStore = defineStore('game', () => {
     lastResult.value = null
     reputation.value = STARTING_REPUTATION
     reputationCheckedTurn.value = null
+    stats.value = STARTING_STATS
   }
 
   async function run(task: () => Promise<void>) {
@@ -69,6 +72,7 @@ export const useGameStore = defineStore('game', () => {
         shop: shop.value,
         reputation: reputation.value,
         reputationCheckedTurn: reputationCheckedTurn.value,
+        stats: stats.value,
       })
     }
   }
@@ -139,6 +143,7 @@ export const useGameStore = defineStore('game', () => {
       lastResult.value = null
       reputation.value = STARTING_REPUTATION
       reputationCheckedTurn.value = null
+      stats.value = STARTING_STATS
       status.value = 'playing'
     })
   }
@@ -154,6 +159,7 @@ export const useGameStore = defineStore('game', () => {
     shop.value = snapshot.shop
     reputation.value = snapshot.reputation
     reputationCheckedTurn.value = snapshot.reputationCheckedTurn
+    stats.value = snapshot.stats ?? STARTING_STATS
     status.value = 'playing'
     await run(loadAds)
   }
@@ -183,6 +189,11 @@ export const useGameStore = defineStore('game', () => {
       const name = shop.value.find((item) => item.id === itemId)?.name ?? itemId
 
       game.value = { ...current, lives, gold, level, turn }
+
+      if (shoppingSuccess) {
+        stats.value = addPurchase(stats.value, itemId)
+      }
+
       lastResult.value = {
         success: shoppingSuccess,
         message: shoppingSuccess ? `Bought ${name}` : `Could not buy ${name}`,
@@ -218,6 +229,7 @@ export const useGameStore = defineStore('game', () => {
     shop,
     reputation,
     reputationCheckedTurn,
+    stats,
     lastResult,
     pending,
     isBusy,

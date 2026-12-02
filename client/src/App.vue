@@ -25,7 +25,7 @@ onMounted(() => {
     class="transition-all duration-200 motion-reduce:transition-none"
     :class="{ 'lg:pr-80': store.activeGame && shopOpen }"
   >
-    <div class="mx-auto flex max-w-6xl flex-col gap-4 p-4 pb-28 sm:p-6 sm:pb-28">
+    <div class="mx-auto flex max-w-6xl flex-col gap-4 p-4 pb-40 sm:p-6 sm:pb-40">
       <header class="flex items-center justify-between gap-4">
         <h1 class="text-lg font-semibold text-primary sm:text-2xl">Dragons of Mugloar</h1>
         <RestartButton v-if="store.activeGame" />
@@ -47,6 +47,6 @@ onMounted(() => {
   <GameBar v-model:shop-open="shopOpen" shop-id="shop-drawer" />
 
   <BaseDrawer v-if="store.activeGame" id="shop-drawer" v-model:open="shopOpen" label="Shop">
-    <ShopPanel class="pb-28" />
+    <ShopPanel class="pb-40" />
   </BaseDrawer>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatCompact, formatNumber } from '../lib/format'
 import { useGameStore } from '../stores/game'
+import DragonStatsStrip from './DragonStatsStrip.vue'
 import IconShop from './icons/IconShop.vue'
 import ReputationButton from './ReputationButton.vue'
 import BaseIconButton from './ui/BaseIconButton.vue'
@@ -20,7 +21,7 @@ const store = useGameStore()
     class="fixed inset-x-4 bottom-4 z-bar mx-auto w-fit rounded-card border border-border bg-surface px-2 py-2 text-surface-foreground shadow-floating sm:px-6"
   >
     <div class="flex items-center gap-2 sm:gap-6">
-      <dl class="grid grid-cols-5 gap-x-2 text-center sm:gap-x-6">
+      <dl class="grid flex-1 grid-cols-5 gap-x-2 text-center sm:gap-x-6">
         <BaseStat
           compact
           label="Score"
@@ -43,6 +44,9 @@ const store = useGameStore()
         <BaseStat compact label="Turn" :value="store.activeGame.turn" />
       </dl>
       <ReputationButton />
+    </div>
+    <div class="mt-2 flex items-center gap-2 border-t border-dashed border-border pt-2 sm:gap-6">
+      <DragonStatsStrip class="flex-1" />
       <BaseIconButton
         label="Shop"
         :controls="shopId"
