@@ -54,11 +54,11 @@ describe('choosePurchase', () => {
   })
 
   it('keeps 50 gold back for a potion when buying items', () => {
-    expect(choosePurchase(state(3, 149), shop, true)).toBeUndefined()
+    expect(choosePurchase(state(3, 349), shop, true)).toBeUndefined()
   })
 
-  it('buys the cheapest item', () => {
-    expect(choosePurchase(state(3, 500), shop, true)?.cost).toBe(100)
+  it('buys the most expensive item, for the most levels per turn', () => {
+    expect(choosePurchase(state(3, 350), shop, true)?.cost).toBe(300)
   })
 
   it('heals before buying items', () => {

@@ -26,7 +26,10 @@ export function chooseAd(ads: Ad[], state: number) {
   return evaluated.find((ad) => ad.recommended) ?? evaluated[0]
 }
 
-/** Items can be bought again, and the cheapest give the most levels per gold. */
+/**
+ * Items only raise the level, by 1 per 100 gold, and every purchase takes a turn. Turns run out
+ * before gold does, so the most expensive item gives the most levels per turn.
+ */
 export function choosePurchase(
   { lives, startingLives, gold }: BotState,
   shop: ShopItem[],
@@ -42,7 +45,7 @@ export function choosePurchase(
     return undefined
   }
 
-  return shop
-    .filter((item) => item.id !== POTION_ID && item.cost <= gold - POTION_RESERVE)
-    .sort((a, b) => a.cost - b.cost)[0]
+  const item = shop.filter((item) => item.id !== POTION_ID).sort((a, b) => b.cost - a.cost)[0]
+
+  return item && item.cost <= gold - POTION_RESERVE ? item : undefined
 }

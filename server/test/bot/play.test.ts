@@ -80,20 +80,20 @@ describe('playGame', () => {
   })
 
   it('buys the same item again and reports the level from the last purchase', async () => {
-    const api = fakeApi({ lives: 3, gold: 150 })
+    const api = fakeApi({ lives: 3, gold: 650 })
     const bought = { shoppingSuccess: true, lives: 3, turn: 1 }
 
     api.buyItem
-      .mockResolvedValueOnce({ ...bought, gold: 150, level: 1 })
-      .mockResolvedValueOnce({ ...bought, gold: 0, level: 2 })
+      .mockResolvedValueOnce({ ...bought, gold: 350, level: 2 })
+      .mockResolvedValueOnce({ ...bought, gold: 50, level: 4 })
 
     api.solveAd.mockResolvedValueOnce(solveResult({ turn: 3 }))
 
-    await expect(playGame(api, { buyItems: true })).resolves.toMatchObject({ level: 2 })
+    await expect(playGame(api, { buyItems: true })).resolves.toMatchObject({ level: 4 })
 
     expect(api.buyItem).toHaveBeenCalledTimes(2)
-    expect(api.buyItem).toHaveBeenNthCalledWith(1, 'g1', 'cs')
-    expect(api.buyItem).toHaveBeenNthCalledWith(2, 'g1', 'cs')
+    expect(api.buyItem).toHaveBeenNthCalledWith(1, 'g1', 'ch')
+    expect(api.buyItem).toHaveBeenNthCalledWith(2, 'g1', 'ch')
   })
 
   it('ends normally when the game API says the game is over', async () => {
