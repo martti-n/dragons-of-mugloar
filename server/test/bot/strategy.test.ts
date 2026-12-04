@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { type BotState, chooseAd, choosePurchase, TRAP_STATE } from '../../src/bot/strategy'
+import {
+  type BotState,
+  chooseAd,
+  choosePurchase,
+  MAX_LEVEL_PER_TURN,
+  TRAP_STATE,
+} from '../../src/bot/strategy'
 import shop from '../fixtures/shop.json'
 
 function ad(probability: string, reward: number) {
@@ -10,6 +16,8 @@ const bot = (state: Partial<BotState>): BotState => ({
   lives: 3,
   startingLives: 3,
   gold: 0,
+  level: 0,
+  turn: 10,
   bought: {},
   ...state,
 })
@@ -67,15 +75,37 @@ describe('choosePurchase', () => {
   })
 
   it('buys a 300-gold item, for the most levels per turn', () => {
-    expect(choosePurchase(bot({ gold: 350 }), shop, items)?.id).toBe('ch')
+    expect(choosePurchase(bot({ gold: 350 }), shop, items)?.id).toBe('rf')
   })
 
-  it('rotates the 300-gold items, the one bought fewest times first', () => {
-    expect(choosePurchase(bot({ gold: 350, bought: { ch: 1 } }), shop, items)?.id).toBe('rf')
+  it('rotates rf, iron and mtrix, the one bought fewest times first', () => {
+    expect(choosePurchase(bot({ gold: 350, bought: { rf: 1 } }), shop, items)?.id).toBe('iron')
+    expect(choosePurchase(bot({ gold: 350, bought: { rf: 2, iron: 1 } }), shop, items)?.id).toBe(
+      'mtrix',
+    )
+  })
 
-    const allButMtrix = { ch: 2, rf: 1, iron: 1, wingpotmax: 1 }
+  it('never buys claws or wings', () => {
+    const bought = { rf: 5, iron: 5, mtrix: 5 }
 
-    expect(choosePurchase(bot({ gold: 350, bought: allButMtrix }), shop, items)?.id).toBe('mtrix')
+    expect(choosePurchase(bot({ gold: 350, bought }), shop, items)?.id).toBe('rf')
+  })
+
+  it('stops buying items once level is far enough ahead of the turn', () => {
+    const turn = 100
+
+    expect(
+      choosePurchase(bot({ gold: 350, turn, level: MAX_LEVEL_PER_TURN * turn - 1 }), shop, items)
+        ?.id,
+    ).toBe('rf')
+
+    expect(
+      choosePurchase(bot({ gold: 350, turn, level: MAX_LEVEL_PER_TURN * turn }), shop, items),
+    ).toBeUndefined()
+  })
+
+  it('still heals when level is far ahead of the turn', () => {
+    expect(choosePurchase(bot({ lives: 2, gold: 350, level: 500 }), shop, items)?.id).toBe('hpot')
   })
 
   it('heals before buying items', () => {

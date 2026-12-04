@@ -10,7 +10,7 @@ const ads = [
   { adId: 'safe', message: 'Help', reward: 40, expiresIn: 5, probability: 'Piece of cake' },
 ]
 
-function fakeApi(start: { lives: number; gold: number }) {
+function fakeApi(start: { lives: number; gold: number; turn?: number }) {
   return {
     startGame: vi.fn().mockResolvedValue({ gameId: 'g1', level: 0, score: 0, turn: 0, ...start }),
     getShop: vi.fn().mockResolvedValue(shop),
@@ -80,20 +80,21 @@ describe('playGame', () => {
   })
 
   it('rotates items and reports the level from the last purchase', async () => {
-    const api = fakeApi({ lives: 3, gold: 650 })
-    const bought = { shoppingSuccess: true, lives: 3, turn: 1 }
+    // Far enough into the game that level 0 is below the cap on level per turn.
+    const api = fakeApi({ lives: 3, gold: 650, turn: 10 })
+    const bought = { shoppingSuccess: true, lives: 3, turn: 11 }
 
     api.buyItem
       .mockResolvedValueOnce({ ...bought, gold: 350, level: 2 })
       .mockResolvedValueOnce({ ...bought, gold: 50, level: 4 })
 
-    api.solveAd.mockResolvedValueOnce(solveResult({ turn: 3 }))
+    api.solveAd.mockResolvedValueOnce(solveResult({ turn: 13 }))
 
     await expect(playGame(api, { buyItems: true })).resolves.toMatchObject({ level: 4 })
 
     expect(api.buyItem).toHaveBeenCalledTimes(2)
-    expect(api.buyItem).toHaveBeenNthCalledWith(1, 'g1', 'ch')
-    expect(api.buyItem).toHaveBeenNthCalledWith(2, 'g1', 'rf')
+    expect(api.buyItem).toHaveBeenNthCalledWith(1, 'g1', 'rf')
+    expect(api.buyItem).toHaveBeenNthCalledWith(2, 'g1', 'iron')
   })
 
   it('ends normally when the game API says the game is over', async () => {

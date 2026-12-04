@@ -5,7 +5,13 @@ import type { Ad, ShopItem } from '../schemas/game-api'
 const POTION_ID = 'hpot'
 const POTION_RESERVE = 50
 
-const ITEMS = ['ch', 'rf', 'iron', 'mtrix', 'wingpotmax']
+const ITEMS = ['rf', 'iron', 'mtrix']
+
+/**
+ * Past this level per turn the board is already easy, so a further level only costs a turn that
+ * could have been spent solving.
+ */
+export const MAX_LEVEL_PER_TURN = 1.3
 
 /** From this State reputation on, traps fill about half the board. */
 export const TRAP_STATE = -10
@@ -19,6 +25,8 @@ export interface BotState {
   lives: number
   startingLives: number
   gold: number
+  level: number
+  turn: number
   bought: Record<string, number>
 }
 
@@ -36,12 +44,12 @@ export function chooseAd(ads: Ad[], state: number) {
 
 /**
  * A 100-gold item gives 1 level and a 300-gold item 2, and every purchase takes a turn. Turns run
- * out before gold does, so the bot buys the 300-gold items, for the most levels per turn. It rotates them, the
- * one bought fewest times first: buying one item over and over leaves the board without easy ads
- * from about turn 50, while rotating keeps them coming.
+ * out before gold does, so the bot buys the 300-gold items, for the most levels per turn. It rotates
+ * three of them, the one bought fewest times first: buying one or two items leaves the board without
+ * easy ads from about turn 50, and these three keep easy ads coming at a lower level than all five.
  */
 export function choosePurchase(
-  { lives, startingLives, gold, bought }: BotState,
+  { lives, startingLives, gold, level, turn, bought }: BotState,
   shop: ShopItem[],
   { buyItems }: BotOptions,
 ) {
@@ -51,7 +59,7 @@ export function choosePurchase(
     return potion
   }
 
-  if (!buyItems) {
+  if (!buyItems || level >= MAX_LEVEL_PER_TURN * turn) {
     return undefined
   }
 
