@@ -191,6 +191,41 @@ All but the first row stopped each game at turn 300.
   appear, not how often an ad of a given label succeeds.
 - **Rewards** grow with level, at about 6 × (level + 10) gold.
 
+## Edit (4.12.26): the optimized bot
+
+Long-game experiments found no score ceiling. A game that keeps its board easy can run indefinitely, so the bot now
+plays for score over many turns, not only to pass 1000:
+
+```sh
+npm run bot -- --max-turns 100000
+```
+
+With the current strategy, one game reached about **1.66 billion points in roughly 3 hours**.
+
+What changed, and why:
+
+- **It rotates three items: fuel (`rf`), plating (`iron`) and books (`mtrix`).** How hard the late "Help
+  defending" ads are follows roughly the dragon's third-best stat, not its total level. Three equally trained
+  stats make all of the level count, while five make only part of it count. Up to turn 250, 10 of 10 games
+  survived with these three items, against 5 of 10 with all five. Any three stats seem to work about as well:
+  fuel and plating are not special.
+- **It stops buying items once level reaches 1.3 × turn.** Level past what keeps the board easy only costs turns
+  that could be spent solving. This is the lowest cap tested that kept every new ad easy to turn 1000. Over turns
+  300–1000 it scored 33% more per turn than a cap of 1.5. Score then grows as about 1.6 × turn².
+
+| Bot (to turn 1000)                     | Games | Reached turn 1000 | Score at turn 1000 |
+| -------------------------------------- | ----- | ----------------- | ------------------ |
+| `rf`, `iron`, `mtrix` in turn, cap 1.3 | 8     | 6                 | 1.54–1.62 million  |
+
+In those 6 games every new ad was easy from turn 200, with no failed solves.
+
+Also found:
+
+- **An ad's difficulty label follows the dragon.** Each ad has its own hidden requirement, and the label is
+  recalculated as the dragon levels; the reward stays fixed.
+- **Task types follow a fixed schedule.** Small jobs appear first, then investigations, rescues and kills around
+  turns 20–36, and from turn ~37 almost every ad is "Help defending". The early types depend only on total level.
+
 ## Browser support
 
 The layout is responsive, from phone to desktop. Tested in Chrome and Firefox on desktop, and in Chrome and Safari
